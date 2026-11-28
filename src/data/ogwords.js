@@ -31,9 +31,11 @@ const OGK='abdefghijklmnopqrstuvxyzçğöşʼ'.split('');
 // Qiyinlik: 0 oson, 1 örtaça, 2 qiyin (söz uzunligi va tezlik)
 const OGL=()=>{const v=(typeof P!=='undefined'&&P.ogl);return v===0||v===1||v===2?v:1};
 const OGLEN=[[3,5],[4,7],[5,9]];
+// Öyinlar uçun söz havzasi: izohli lüğatdagi BARÇA sözlar (uzdict.js) + mavzuli sözlar — umumiy tarzda random tanlanadi
+const ogAll=(()=>{let A=null;return()=>A||(A=[...ogDict()].filter(w=>/^[a-zçğöşʼ]{3,14}$/.test(w)&&!BLOCK.has(w)))})();
 function ogPick(n,o){
  o=o||{};let[a,b]=o.len||OGLEN[OGL()];
- const f=()=>OGW.filter(w=>w.length>=a&&w.length<=b);
+ const f=()=>ogAll().filter(w=>w.length>=a&&w.length<=b);
  let p=f();
  while(p.length<n*2&&(a>3||b<10)){a=Math.max(3,a-1);b=Math.min(10,b+1);p=f()}
  return pickN(p,Math.min(n,p.length));

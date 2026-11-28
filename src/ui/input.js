@@ -4,12 +4,19 @@
    Öyin tugagan paytda (e'lon körinib turganda) ENTER natijani kutmay şuni darhol bajaradi.
    Depends: config.js, stats.js, sounds.js, hands.js, screens.js
    ============================================================ */
+// Qoida: ş ç ö ğ ʼ ni foydalanuvçi qanday yozsa, şunday qabul qilinadi.
+//  1) Kompyuterida özbek/turk klaviatura bölsa — tizim harfning özini beradi (e.key = 'ş', 'ö' ...) va u töğridan-töğri qabul qilinadi.
+//  2) Ingliz klaviaturasida esa [ ] ; ' \ belgilari mos harfga ötkaziladi: [→ö  ]→ğ  ;→ş  '→ç  \→ʼ  (Shift — bosh harf).
+//  W va C öz holicha qoladi (ular özbek alifbosida yöq).
 function charOf(e){
  if(e.ctrlKey||e.metaKey||e.altKey)return null;
+ const k=e.key;
+ if(k.length===1&&'şçöğŞÇÖĞ'.includes(k))return k;
+ if(k.length===1&&'ʼʻ’‘`´'.includes(k))return 'ʼ';
  const m=KEYMAP[e.code];
- if(m&&(e.key===m[0]||e.key===m[1]))return e.key===m[1]?m[2].toUpperCase():m[2];
- const k=e.key;if(k.length!==1)return null;
- return "'’ʻ".includes(k)?'ʼ':k;
+ if(m&&(k===m[0]||k===m[1]))return k===m[1]?m[2].toUpperCase():m[2];
+ if(k.length!==1)return null;
+ return k==="'"?'ʼ':k;
 }
 addEventListener('keydown',e=>{
  if(e.target.tagName=='TEXTAREA'||$('#pr').hidden)return;

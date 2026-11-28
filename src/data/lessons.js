@@ -25,7 +25,7 @@ const UN=[
 {t:'Q, Y va P',k:['q','y','p']},
 {t:'Ö va Ğ',k:['ö','ğ']},
 {t:'Takrorlaş 3',r:1}]},
-{t:'Pastki qator',ls:[
+{t:'Pastki qator va belgilar',ls:[
 {t:'N, M va B',k:['n','m','b']},
 {t:'Z, X va V',k:['z','x','v']},
 {t:'Ç',k:['ç']},
@@ -94,7 +94,9 @@ const PH=['Ota, ona.','Bahor keldi.','Köl, boğ.','Qalam, kitob.','Salom, dost.
 let XB=[];try{XB=JSON.parse(localStorage.getItem('yozish.bank'))||[]}catch(e){}
 // Yoqimsiz / ma'nosiz sözlar — banka hech qaçon tüşmaydi (ustoz qöşgan sözlardan ham olib tashlanadi)
 const BLOCK=new Set('kasal jasad ajal hasad jahl kesak urdi qurt öğri çirik çivin öt meʼda ahd kel şaşka gajak saf ruh qirq tuyoq tirik'.split(' '));
-const BANK=[...new Set(WORDS.concat(WORDS2,CAPS,PH,XB))].filter(w=>!BLOCK.has(w.toLowerCase()));
+// Izohli lüğatdagi BARÇA sözlar (uzdict.js, ~30 ming) ham söz bankiga qö'şiladi: darslarda har bir dars uçun öziga mos (örganilgan harflardan tuzilgan) sözlar random tanlanadi.
+const UZW=(typeof UZD==='string'?UZD.split(' '):[]).filter(w=>w.length>=3);
+const BANK=[...new Set(WORDS.concat(WORDS2,CAPS,PH,XB,UZW))].filter(w=>!BLOCK.has(w.toLowerCase()));
 
 // Xilma-xillik: qaysi söz necha marta berilganini eslab qoladi — kam berilganlari birinçi tanlanadi
 const USED={};

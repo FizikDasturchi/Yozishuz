@@ -13,21 +13,21 @@ const TH=[0,500,1100,1700,2200]; // nihol bosqiçlari
 
 // Yangi harflarning joyi: [oddiy, Shift bilan (US), belgi]
 const KEYMAP={
- KeyW:['w','W','ş'],
- KeyC:['c','C','ç'],
  BracketLeft:['[','{','ö'],
- Semicolon:[';',':','ğ'],
- Quote:["'",'"','ʼ']
+ BracketRight:[']','}','ğ'],
+ Semicolon:[';',':','ş'],
+ Quote:["'",'"','ç'],
+ Backslash:['\\','|','ʼ']
 };
 const ROWS=[
- ['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft'],
+ ['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'],
  ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote'],
  ['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']
 ];
 const PL={Semicolon:';',Comma:',',Period:'.',Slash:'/'};
 const lab=c=>KEYMAP[c]?KEYMAP[c][2]:c.startsWith('Key')?c[3].toLowerCase():PL[c];
 const cap=c=>KEYMAP[c]?KEYMAP[c][0].toUpperCase():lab(c).toUpperCase();
-const codeOf={};ROWS.flat().forEach(c=>codeOf[lab(c)]=c);
+const codeOf={};ROWS.flat().forEach(c=>codeOf[lab(c)]=c);codeOf['ʼ']='Backslash';
 
 // Qaysi barmoq bilan bosiladi: [id, nomi, tugmalar]
 const FG=[
@@ -38,7 +38,7 @@ const FG=[
  ['ri','öng körsatkiç barmoq','KeyY KeyH KeyN KeyU KeyJ KeyM'],
  ['rm','öng örta barmoq','KeyI KeyK Comma'],
  ['rr','öng halqa barmoq','KeyO KeyL Period'],
- ['rp','öng kiçik barmoq','KeyP Semicolon Slash BracketLeft Quote']
+ ['rp','öng kiçik barmoq','KeyP Semicolon Slash BracketLeft BracketRight Quote Backslash']
 ];
 const fobj=c=>FG.find(x=>x[2].split(' ').includes(c));
 const fing=c=>{const f=fobj(c);return f?f[1]:''};

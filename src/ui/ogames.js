@@ -4,7 +4,7 @@
    va hammasi faqat ma'noli özbekça sözlar bilan öynaladi (ogwords.js). Yana 5 ta yangi öyin:
      rain    — Söz yomğiri        : yomğir tomçisidagi sözni yozib, gullarni qutqaring
      castle  — Qalʼa himoyaçisi   : devlar yaqinlaşmasdan sözlarini yozib, oq otib tüşiring
-     hunt    — Söz yasaş          : aralaş harflardan imkon qadar köp ma'noli söz tuzing (lüğat tekşiradi)
+     gaps    — Yöqolğan harflar   : sözdan tüşib qolgan harflarni ketma-ket yozib sözni tiklang
      anagram — Harflar aralaşdi   : aralaş harflardan sözni tuzing (mavzu maslahat bo'ladi)
      chain   — Söz zanjiri        : oxirgi harfdan boşlanadigan yangi söz yozib, zanjirni uzaytiring
    Har bir öyin obyekti games.js dagi qoida bilan bir xil: title, target(), key(c), status(), stop();
@@ -20,7 +20,7 @@ const OGDEF=[
 {g:'Yangi öyinlar',cl:'u3',items:[
  {id:'rain',n:'Söz yomğiri',ic:'🌧️',bg:'#46598f,#9cc0e8',d:'Tomçilar yerga tegmasdan sözlarini yozing — gullarni qutqaring.'},
  {id:'castle',n:'Qalʼa himoyaçisi',ic:'🏰',bg:'#3fae5a,#b9e68a',d:'Devlar qalʼaga yaqinlaşmoqda! Sözini yozsangiz — oq tegadi.'},
- {id:'hunt',n:'Söz yasaş',ic:'🔠',bg:'#2fae5f,#f2c500',d:'Aralaş harflardan imkon qadar köp söz tuzing. Har töğri söz — qö\'şimça vaqt!'},
+ {id:'gaps',n:'Yöqolğan harflar',ic:'🔎',bg:'#1d8a9e,#8fe3c8',d:'Sözdan tüşib qolgan harflarni ketma-ket yozib, sözni tiklang. Xato — vaqt yöqotadi.'},
  {id:'anagram',n:'Harflar aralaşdi',ic:'🧩',bg:'#5b3fa8,#c19bf2',d:'Aralaş harflardan sözni tuzing. Mavzu — maslahat, vaqt — çegara.'},
  {id:'chain',n:'Söz zanjiri',ic:'🔗',bg:'#e8892b,#ffd56a',d:'Oxirgi harfdan boşlanadigan yangi söz toping va zanjirni uzaytiring.'}]}
 ];
@@ -275,99 +275,66 @@ function cloudC(X,x,y,s,col){X.fillStyle=col;X.beginPath();X.arc(x,y,16*s,0,TAU)
 GAMES.rain=()=>defGame('rain');
 GAMES.castle=()=>defGame('castle');
 
-/* ---------- 3) Söz yasaş (7 ta harfdan imkon qadar köp söz tuzing) ---------- */
-// Ekranda aralaş harflar turadi. Ulardan (har harfni körsatilgan martadan ortiq emas) ma'noli sözlar yozib ENTER bosiladi.
-// Söz lüğatda (uzdict.js) bölsa — qabul, vaqt qö'şiladi; bölmasa — vaqt kamayadi. Maqsad: GOAL ta söz topiş.
-GAMES.hunt=function(){
- const st=gStage(),G={title:'Söz yasaş',over:false},lv=OGL(),DICT=ogDict(),CUR=ogCur();
- const LEN=[6,7,8][lv],GOAL=[5,6,7][lv],TL=[100,85,70][lv],BONUS=5,PEN=3;
- const cnt=w=>{const m={};for(const c of w)m[c]=(m[c]||0)+1;return m};
- const can=(w,m)=>{const u={};for(const c of w){u[c]=(u[c]||0)+1;if(u[c]>(m[c]||0))return false}return true};
- const DA=[...DICT].filter(w=>w.length>=3&&w.length<=LEN);
- let base='',poss=[];
- for(const w of sh(OGW.filter(w=>w.length==LEN))){
-  const m=cnt(w),p=DA.filter(x=>can(x,m));
-  if(p.length>=GOAL+5){base=w;poss=p;break}
+/* ---------- 3) Yöqolğan harflar (sözdan tüşib qolgan harflarni tiklang) ---------- */
+// Sözning ba'zi harflari yöq (kataklar). Yöqolgan harflarni ketma-ket yozib sözni tiklaysiz. Xato harf — vaqt kamayadi.
+GAMES.gaps=function(){
+ const st=gStage(),G={title:'Yöqolğan harflar',over:false},lv=OGL(),N=10,words=ogPick(N),HID=[1,2,3][lv],MAXTIME=[70,60,50][lv],BONUS=[6,5,4][lv];
+ let wi=0,time=MAXTIME,t=0,bad=0,wait=0,go=false,pos=0,miss=[];
+ const cw=()=>words[Math.min(wi,N-1)];
+ const ts=()=>clamp(Math.min(54,(st.W-48)/Math.max(4,cw().length)-10),34,54);
+ function setup(){
+  const w=cw(),ok=[...w].map((c,i)=>i).filter(i=>w[i]!=='ʼ'),k=Math.min(HID,Math.max(1,w.length-2));
+  miss=sh(ok).slice(0,k).sort((a,b)=>a-b);pos=0;wait=0;
  }
- if(!base){base=ogPick(1,{len:[LEN-1,LEN+1]})[0]||'maktab';const m=cnt(base);poss=DA.filter(x=>can(x,m))}
- const letters=(()=>{let a=[...base],g=0;do{a=sh([...base])}while(a.join('')===base&&g++<20);return a})(),M=cnt(base);
- let buf='',found=[],time=TL,go=false,t=0,msg='',msgT=0,shk=0,hint='',pops=[];
- const say=(m,d)=>{msg=m;msgT=d||2};
- const left=c=>(M[c]||0)-[...buf].filter(x=>x===c).length;
+ setup();
  function upd(dt){
-  t+=dt;shk=Math.max(0,shk-dt);msgT=Math.max(0,msgT-dt);
-  for(let i=pops.length-1;i>=0;i--){pops[i].l-=dt;if(pops[i].l<=0)pops.splice(i,1)}
-  if(G.over||!go)return;
-  time-=dt;
-  if(time<=TL*.5&&!hint){const c=poss.filter(w=>CUR.has(w)&&!found.includes(w));if(c.length)hint=c[Math.random()*c.length|0].slice(0,2)}
-  if(time<=0){time=0;finishGame(G,false,'Vaqt tugadi — '+found.length+' ta söz topdingiz. ENTER bosing')}
+  t+=dt;bad=Math.max(0,bad-dt);
+  if(G.over)return;
+  if(go&&!wait){time-=dt;if(time<=0){time=0;finishGame(G,false,'Vaqt tugadi — ENTER bosing')}}
+  if(wait>0){wait-=dt;if(wait<=0){wi++;if(wi>=N)finishGame(G,true);else setup()}}
  }
  function drw(X,W,H){
-  sky(X,W,H,'#d9f2ff','#ffeec2');
+  sky(X,W,H,'#1d6f8a','#7fd4c1');
+  X.fillStyle='rgba(255,255,255,.5)';for(const s of STARS){const tw=.5+.5*Math.sin(t*2+s[0]*20);X.globalAlpha=.2+tw*.5;X.fillRect(s[0]*W,s[1]*H,s[2],s[2])}X.globalAlpha=1;
+  const w=cw(),n=w.length,s=ts(),g=10,x0=W/2-(n*s+(n-1)*g)/2+s/2,yC=Math.max(H*.5,150);
   X.textAlign='center';X.textBaseline='middle';
-  // vaqt çubuği va xabar
-  const bw=Math.min(320,W*.55),bx=W/2-bw/2,fr=Math.max(0,time/TL);
-  rr(X,bx,44,bw,10,5);X.fillStyle='#cfe3f1';X.fill();
-  if(fr>0){rr(X,bx,44,Math.max(10,bw*fr),10,5);X.fillStyle=fr>.4?'#2fae5f':fr>.18?'#ffc933':'#ff5a5f';X.fill()}
-  X.font=`700 15px ${SANS}`;X.fillStyle=msgT>0?'#e0453f':'#4d647a';
-  X.fillText(msgT>0?msg:!go?`Harflardan söz yasang (kamida 3 harf) — ENTER: jönatiş. ${LEN} harfning hammasidan yasaladigan söz ham bor!`:hint?`${Math.ceil(time)} soniya · Yordam: «${hint}…» bilan boşlanadigan söz bor`:Math.ceil(time)+' soniya',W/2,70);
-  // harf plitkalari
-  const n=letters.length,s=clamp(Math.min(50,(W-40)/n-10),32,50),g=10,x0=W/2-(n*s+(n-1)*g)/2+s/2,yT=112;
-  const rem=Object.assign({},M);const usedMap=Object.create(null);for(const c of buf)usedMap[c]=(usedMap[c]||0)+1;
-  letters.forEach((ch,i)=>{
-   const isUsed=(usedMap[ch]||0)>0;if(isUsed)usedMap[ch]--;
-   const x=x0+i*(s+g),bob=isUsed?0:Math.sin(t*2+i)*2;
-   X.globalAlpha=isUsed?.28:1;
-   rr(X,x-s/2,yT-s/2+bob,s,s,11);X.fillStyle=fcol(ch);X.fill();
-   rr(X,x-s/2+3,yT-s/2+3+bob,s-6,s*.36,8);X.fillStyle='rgba(255,255,255,.24)';X.fill();
-   X.font=`800 ${s*.62}px ${MONO}`;X.lineWidth=4;X.strokeStyle='rgba(20,30,60,.35)';X.strokeText(ch.toUpperCase(),x,yT+2+bob);X.fillStyle='#fff';X.fillText(ch.toUpperCase(),x,yT+2+bob);
-   X.globalAlpha=1;
-  });
-  // kiritiş qutisi
-  const iw=Math.min(W-40,360),ix=W/2-iw/2,iy=152,sx=shk>0?Math.sin(shk*60)*6:0;
-  rr(X,ix+sx,iy,iw,46,14);X.fillStyle='#fff';X.fill();X.lineWidth=3;X.strokeStyle=shk>0?'#ff5a5f':'#2aa8e8';X.stroke();
-  X.font=`800 28px ${MONO}`;X.fillStyle='#24384d';X.textAlign='left';
-  const tw=X.measureText(buf).width,sx0=W/2-tw/2+sx;X.fillText(buf,sx0,iy+24);
-  if(((t*2)|0)%2==0){X.fillStyle='#2aa8e8';X.fillRect(sx0+tw+2,iy+9,3,28)}
-  X.textAlign='center';
-  // topilgan sözlar
-  const cy0=iy+62,rowH=32,maxRows=Math.max(1,Math.floor((H-cy0-4)/rowH)),maxW=Math.min(W-30,660);
-  X.font=`800 16px ${MONO}`;
-  let rows=[[]],rw=0;
-  for(const w of found){const cw=w.length*10+26;if(rw+cw>maxW&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push([w,cw]);rw+=cw+8}
-  rows=rows.slice(-maxRows);
-  rows.forEach((r,ri)=>{
-   const tot=r.reduce((a,b)=>a+b[1]+8,-8);let x=W/2-tot/2;
-   r.forEach(([w,cw])=>{
-    const full=w.length==LEN;
-    rr(X,x,cy0+ri*rowH,cw,26,13);X.fillStyle=full?'#ffe066':'#c9f2d4';X.fill();X.lineWidth=2;X.strokeStyle=full?'#e0a200':'#58c27a';X.stroke();
-    X.fillStyle='#1b3a2a';X.fillText(w,x+cw/2,cy0+ri*rowH+14);x+=cw+8;
-   });
-  });
-  for(const p of pops){X.globalAlpha=clamp(p.l/.4,0,1);X.font=`900 24px ${SANS}`;X.fillStyle='#2fae5f';X.fillText(p.t,p.x,p.y-(1-p.l/.9)*40);X.globalAlpha=1}
-  hud(X,W,0,0,found.length/GOAL,found.length+' / '+GOAL);
+  const bw=Math.min(300,W*.5),bx=W/2-bw/2,fr=time/MAXTIME;
+  rr(X,bx,52,bw,10,5);X.fillStyle='rgba(255,255,255,.3)';X.fill();
+  if(fr>0){rr(X,bx,52,Math.max(10,bw*fr),10,5);X.fillStyle=fr>.4?'#58e07a':fr>.18?'#ffc933':'#ff5a5f';X.fill()}
+  X.font=`800 15px ${SANS}`;X.fillStyle=go?'#fff':'#ffe066';
+  X.fillText(go?Math.ceil(time)+' soniya':'Tüşib qolgan harflarni ketma-ket yozing — vaqt boşlanadi!',W/2,78);
+  for(let i=0;i<n;i++){
+   const x=x0+i*(s+g),j=miss.indexOf(i);
+   if(j<0){ // körinib turgan harf
+    rr(X,x-s/2,yC-s/2,s,s,11);X.fillStyle=wait>0?'#58e07a':fcol(w[i]);X.fill();
+    rr(X,x-s/2+3,yC-s/2+3,s-6,s*.36,8);X.fillStyle='rgba(255,255,255,.24)';X.fill();
+    X.font=`800 ${s*.62}px ${MONO}`;X.lineWidth=4;X.strokeStyle='rgba(20,30,60,.35)';X.strokeText(w[i].toUpperCase(),x,yC+2);X.fillStyle='#fff';X.fillText(w[i].toUpperCase(),x,yC+2);
+   }else if(j<pos){ // topilgan harf
+    rr(X,x-s/2,yC-s/2,s,s,11);X.fillStyle='#2fae5f';X.fill();
+    X.font=`800 ${s*.62}px ${MONO}`;X.lineWidth=4;X.strokeStyle='rgba(20,30,60,.35)';X.strokeText(w[i].toUpperCase(),x,yC+2);X.fillStyle='#fff';X.fillText(w[i].toUpperCase(),x,yC+2);
+   }else{ // yöq harf — katak
+    const cur=j===pos&&!wait,pul=cur?.5+.5*Math.sin(t*6):0;
+    rr(X,x-s/2,yC-s/2,s,s,11);X.fillStyle=cur?(bad>0?'rgba(255,90,95,.9)':`rgba(255,224,102,${.75+pul*.2})`):'rgba(255,255,255,.18)';X.fill();
+    X.lineWidth=3;X.strokeStyle=cur?(bad>0?'#c8323a':'#e0a200'):'rgba(255,255,255,.7)';X.setLineDash(cur?[]:[6,5]);X.stroke();X.setLineDash([]);
+    if(cur){X.font=`800 ${s*.62}px ${MONO}`;X.fillStyle=bad>0?'#fff':'#1b2a3d';X.fillText('?',x,yC+2)}
+   }
+  }
+  if(!wait){X.font=`700 15px ${SANS}`;X.fillStyle='rgba(255,255,255,.9)';X.fillText(`${miss.length-pos} ta harf qoldi`,W/2,yC+s/2+34)}
+  hud(X,W,0,0,wi/N,wi+' / '+N);
  }
  G.key=c=>{
-  if(G.over)return -1;
-  c=c.toLowerCase();if(!ogChar(c))return -1;
-  go=true;
-  if(left(c)<=0){shk=.2;return 0}   // bu harf yöq yoki hammasi ishlatib bölingan
-  buf+=c;return 1;
+  if(G.over||wait>0)return -1;
+  c=c.toLowerCase();if(!ogChar(c))return -1;go=true;
+  const w=cw();
+  if(c===w[miss[pos]]){
+   pos++;snd.note(pos+wi);
+   if(pos>=miss.length){wait=.7;snd.word();burst(st,st.W/2,Math.max(st.H*.5,150),'#ffe066',20);time=Math.min(MAXTIME,time+BONUS)}
+   return 1;
+  }
+  bad=.3;time=Math.max(0,time-2);return 0;
  };
- G.back=()=>{if(!G.over)buf=buf.slice(0,-1)};
- G.enter=()=>{
-  if(G.over)return;go=true;
-  const w=buf;
-  if(w.length<3){shk=.3;say('Kamida 3 harf kerak');return}
-  if(found.includes(w)){shk=.3;say('Bu söz allaqaçon topilgan');buf='';return}
-  if(!DICT.has(w)){shk=.3;S.err+=1;snd.bad();time=Math.max(0,time-PEN);say('Bu söz lüğatda yöq (−'+PEN+' soniya)');buf='';return}
-  found.push(w);buf='';hint='';time=Math.min(TL,time+BONUS);
-  pops.push({t:w.length==LEN?'Ajoyib! +'+w.length:'+'+w.length,x:st.W/2,y:152,l:.9});
-  burst(st,st.W/2,175,'#2fae5f',16);snd.word();
-  if(found.length>=GOAL)finishGame(G,true);
- };
- G.target=()=>'';
- G.status=()=>`${found.length} / ${GOAL}`;
+ G.target=()=>'';   // yöqolgan harfni körsatmaymiz — javobni oçib qöymaslik uçun
+ G.status=()=>`${Math.min(wi+1,N)} / ${N}`;
  loop(G,st,upd,drw);return G;
 };
 
@@ -399,7 +366,7 @@ GAMES.anagram=function(){
   const L=lay(),w=cw(),n=w.length;
   // mavzu va vaqt
   X.textAlign='center';X.textBaseline='middle';
-  const lab='Mavzu: '+OGCAT[w];X.font=`800 17px ${SANS}`;const lw=X.measureText(lab).width+34;
+  const lab=OGCAT[w]?'Mavzu: '+OGCAT[w]:w.length+' harfli söz';X.font=`800 17px ${SANS}`;const lw=X.measureText(lab).width+34;
   rr(X,W/2-lw/2,40,lw,32,16);X.fillStyle='rgba(255,255,255,.2)';X.fill();X.fillStyle='#fff';X.fillText(lab,W/2,57);
   const bw=Math.min(300,W*.5),bx=W/2-bw/2;
   rr(X,bx,82,bw,10,5);X.fillStyle='rgba(255,255,255,.25)';X.fill();
