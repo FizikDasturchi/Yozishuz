@@ -10,7 +10,7 @@ const weak=()=>Object.entries(P.keys).filter(([c,v])=>v.t>=5&&v.e/v.t>.05).sort(
 
 // Ekranlarni almaştiriş: bir paytda faqat bittasi körinadi
 function show(v){curV=v=='pr'?curV:v;if(v!='pr'){try{sessionStorage.setItem('yozish.v',v)}catch(e){}}   // F5 qilinganda şu bölimda qolişi uçun
- $('#hd').hidden=v=='pr';['home','tests','add','cont','usr'].forEach(x=>$('#'+x).hidden=x!=v);$('#pr').hidden=v!='pr';$('#ft').hidden=v=='pr';
+ $('#hd').hidden=v=='pr';['home','tests','add','cont','usr','games'].forEach(x=>$('#'+x).hidden=x!=v);$('#pr').hidden=v!='pr';$('#ft').hidden=v=='pr';
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));
  window.scrollTo(0,0)}
 
@@ -94,13 +94,13 @@ function start(){
  $('#hsv').style.display=CL.test?'none':'';
 
  $('#kbs').hidden=!!CL.test;$('#hint').innerHTML='';   // sinovda klaviatura va qöllar körsatilmaydi
- $('#ex').textContent=CL.test?'« Sinov':'« Darslar';
+ $('#ex').textContent=CL.test?'« Sinov':CL.og?'« Öyinlar':'« Darslar';
  $('#txt').className=S.tk?'tk':'';   // öyinda (va yengil rejimda) qöllar çizilmaydi — yengil va silliq işlaydi
  $('#pt').textContent=CL.t;
  if(S.gm){
   S.game=GAMES[s.g](s.kn);$('#pt').textContent=CL.t+' · '+S.game.title;
  }
- $('#sg').innerHTML=CL.test?'<div class="tbar"><u id="tbf"></u></div>':CL.sc.map((_,j)=>`<i class="${j<dn(CL)?'f':j==CI?'c':''}"></i>`).join('');
+ $('#sg').innerHTML=CL.og?'':CL.test?'<div class="tbar"><u id="tbf"></u></div>':CL.sc.map((_,j)=>`<i class="${j<dn(CL)?'f':j==CI?'c':''}"></i>`).join('');
  paint();
 }
 function paint(){
@@ -173,10 +173,11 @@ function finish(timeUp){
  addStats(S,timeUp);
  let gain=0,msg='';
  if(ok){const first=!CL.pk&&CI==dn(CL);
-  gain=first?(s.t=='p'?30:s.t=='a'?50:10+stars*3):2;
+  gain=first?(s.t=='p'?30:s.t=='a'?50:10+stars*3):CL.og?2+stars:2;
   if(first){P.done[CL.id]=CI+1;if(full(CL))msg='<p class="rs"><b>Dars tugadi! 🎊</b></p>'}
   P.pts=Math.min(MAXP,P.pts+gain);
   if(!CL.pk){const a=P.st[CL.id]=P.st[CL.id]||[];a[CI]=Math.max(a[CI]||0,stars)}}
+ if(CL.og){const rc=P.og=P.og||{},o=rc[CL.gid]=rc[CL.gid]||{n:0,w:0,s:0};o.n++;if(ok){o.w++;o.s=Math.max(o.s,stars)}}
  save();
  handsSet('');
  if(ok){snd.win(stars);confetti()}else if(!isG)snd.lose();
@@ -189,7 +190,7 @@ function finish(timeUp){
  const line=isG
   ?`Aniqligingiz <b>${acc}%</b>${ok?``:'<br><span class="mut">Hiç qiynalmang — yana bir urinib körasiz</span>'}`
   :`Tezligingiz <b>${wpm}</b> söz/daq, aniqligi <b>${acc}%</b>${ok?``:`<br><span class="mut">Davom etiş uçun ${need.join(', ')}</span>`}`;
- const goLbl=ok?(last?'Tugatiş':'Davom etiş'):'Qayta urinib köriş';
+ const og=!!CL.og,goLbl=og?'Yana öynaş':ok?(last?'Tugatiş':'Davom etiş'):'Qayta urinib köriş';
  r.innerHTML=`<div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}" style="animation-delay:${.1+i*.3}s">${i<stars?'★':'☆'}</span>`).join('')}</div>
  <h2>${title}</h2>
  ${ok?`<div class="gain">+${gain} ball</div>`:''}<p class="rs">${line}</p>${msg}<p class="rs">★ ${starsTot()} yulduz · ${P.pts} ball</p>
@@ -197,8 +198,9 @@ function finish(timeUp){
  <span class="mut">Kunlik maqsad: ${fmt(P.day[today()]||0)} / ${fmt(GOAL)} · Dars jarayoni: ${d}/${CL.sc.length}</span>
  <div class="sn">${CL.sc.map((_,j)=>`<i class="${j<d?'f':j==CI?'c':''}">${j+1}</i>`).join('')}</div></div>
  <p><button id="bk">« Darslarga qaytiş</button> ${ok?'<button id="rdo">Qayta</button> ':''}<button class="pri" id="go">${goLbl} <kbd>ENTER</kbd></button></p>`;
- $('#bk').onclick=exit;if(ok)$('#rdo').onclick=start;
- $('#go').onclick=()=>{if(!ok)start();else if(last)exit();else{CI++;start()}};
+ if(og){const pg=r.querySelector('.pg'),rd=$('#rdo');if(pg)pg.remove();if(rd)rd.remove();$('#bk').textContent='« Öyinlarga qaytiş'}
+ $('#bk').onclick=exit;if(ok&&$('#rdo'))$('#rdo').onclick=start;
+ $('#go').onclick=()=>{if(!ok||og)start();else if(last)exit();else{CI++;start()}};
 }
 function confetti(){const e=['⭐','🎉','✨','🌟','🎈'],f=document.createDocumentFragment();for(let i=0;i<16;i++){const d=document.createElement('div');d.className='cf';d.textContent=R(e);d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.8+'s';d.style.animationDuration=2+Math.random()*1.4+'s';f.appendChild(d);setTimeout(()=>d.remove(),4600)}document.body.appendChild(f)}
 // Silkinish: Web Animations — majburiy layout (offsetWidth) çaqirilmaydi, faqat transform (GPU) ishlatiladi

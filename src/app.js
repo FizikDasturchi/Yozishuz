@@ -25,6 +25,6 @@ let V0='home';try{V0=sessionStorage.getItem('yozish.v')||'home'}catch(e){}   // 
 try{history.scrollRestoration='manual'}catch(e){}
 handsBuild();
 home();
-if(V0!=='home'&&['tests','add','cont','usr'].includes(V0))navTo(V0);
+if(V0!=='home'&&['tests','games','add','cont','usr'].includes(V0))navTo(V0);
 authUI();
 if(TOK){api('me').then(j=>{setU(j.u?{u:j.u}:null);contRefreshUI()}).catch(()=>{});setTimeout(contPrefetch,300)}

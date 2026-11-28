@@ -242,6 +242,16 @@ html.lite{scroll-behavior:auto}
 .lite .cf{display:none}
 .lite .k.x{transform:none;box-shadow:none}
 .lite .shake{animation:none}
+/* Öyinlar bölimi */
+.tg.u3{background:#9b5cff}.tg.u4{background:#ec4fbe}
+.lvs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lvb.on,.lvb.on:hover:not(:disabled){background:var(--sun);border-color:var(--sund);box-shadow:0 3px 0 var(--sund)}
+.gc{align-items:stretch;text-align:left;gap:8px}
+.gc>b{font-size:20px;line-height:1.25}
+.gi{height:88px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:48px;line-height:1;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14)}
+.gd{font-size:14px;color:var(--mut);line-height:1.4;min-height:4.2em}
+.gc .tbest{min-height:0}
+
 `;
 const st = document.createElement('style');
 st.id = 'yz-design';

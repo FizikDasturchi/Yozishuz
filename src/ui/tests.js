@@ -2,7 +2,7 @@
    tests.js — "Sinov" bölimi (typing.com dagidek):
      • Vaqtli sinovlar: 1, 3, 5 daqiqa (uzun matn, vaqt tugaguça yoziladi)
      • Sahifa sinovlari: 1, 2, 3 sahifa (matn tugaguça yoziladi)
-     • 10 Key sinovlari: 1, 3, 5 daqiqa (raqamlar, nuqta, + va Enter)
+     • 10 belgi sinovlari: 1, 3, 5 daqiqa (raqamlar, nuqta, + va Enter)
    Matnlar texts.js dagi barça biografiyalardan tasodifiy beriladi:
    "xalta" usuli — barça matnlar bir martadan ishlatilib bölmaguça takrorlanmaydi
    (xalta localStorage da saqlanadi, sahifa yangilansa ham davom etadi).
@@ -11,7 +11,7 @@
    Depends: config.js, storage.js, stats.js, texts.js, screens.js (S, CL, CI, R, sh, show, openPr, confetti)
    ============================================================ */
 const PAGE_CH=1250;   // 1 sahifa ≈ 250 söz (1 söz = 5 belgi). Sahifa uzunligini şu yerdan özgartiriş mumkin.
-const ENT='\u21b5';   // ↵ — 10 key satr oxiri (Enter)
+const ENT='\u21b5';   // ↵ — 10 belgi satr oxiri (Enter)
 
 const TESTS=[
 {g:'Vaqtli sinovlar',cl:'u0',nm:'Vaqtli sinov',items:[
@@ -22,10 +22,10 @@ const TESTS=[
  {id:'p1',n:'1 sahifa',pg:1,b:'1 sahifalik sinov'},
  {id:'p2',n:'2 sahifa',pg:2,b:'2 sahifalik sinov'},
  {id:'p3',n:'3 sahifa',pg:3,b:'3 sahifalik sinov'}]},
-{g:'10 Key sinovlari',cl:'u2',nm:'10 Key',tk:1,items:[
- {id:'k1',n:'1:00',tm:60,lines:30,b:'1 daqiqalik 10 key'},
- {id:'k3',n:'3:00',tm:180,lines:70,b:'3 daqiqalik 10 key'},
- {id:'k5',n:'5:00',tm:300,lines:110,b:'5 daqiqalik 10 key'}]}
+{g:'10 belgi sinovlari',cl:'u2',nm:'10 belgi',tk:1,items:[
+ {id:'k1',n:'1:00',tm:60,lines:30,b:'1 daqiqalik 10 belgi'},
+ {id:'k3',n:'3:00',tm:180,lines:70,b:'3 daqiqalik 10 belgi'},
+ {id:'k5',n:'5:00',tm:300,lines:110,b:'5 daqiqalik 10 belgi'}]}
 ];
 
 /* ---------- Matn tanlaş ---------- */
@@ -66,7 +66,7 @@ function passage(len,near){
  return out.join(' ');
 }
 
-/* ---------- 10 Key: tasodifiy satrlar ---------- */
+/* ---------- 10 belgi: tasodifiy satrlar ---------- */
 // Son: ints ta butun raqam (birinçisi 0 emas), dec ta kasr raqam
 function tkNum(ints,dec){
  const r=n=>Math.random()*n|0;
@@ -123,7 +123,7 @@ function testLive(){
  return `<span>Tezlik: ${liveWpm(S)}</span><span>Aniqlik: ${S.tot?accOf(S):100}%</span><span>⏱ ${fmt(left)}</span>`+(S.tm?'':`<span>${Math.round(pct)}%</span>`);
 }
 
-// 10 Key: bir vaqtda 7 ta satr körinadi (joriy satr tepada). Faqat özgargan belgilar yangilanadi.
+// 10 belgi: bir vaqtda 7 ta satr körinadi (joriy satr tepada). Faqat özgargan belgilar yangilanadi.
 function tkLineOf(i){let r=S.tli||0;while(r>0&&S.rs[r]>i)r--;while(r+1<S.rows.length&&S.rs[r+1]<=i)r++;return r}
 function tkCls(x){return x<S.i?(S.wr.has(x)?'bad':'ok'):x==S.i?'cur':''}
 function paintTen(){
@@ -149,7 +149,7 @@ function finishTest(timeUp){
  const wpm=wpmOf(S,timeUp),acc=accOf(S),el=elapsedOf(S,timeUp),n=cn(S),errs=S.err;
  const kph=el>0?Math.round(n*3600/el):0;
  if(CL.cb){$('#play').hidden=true;const r=$('#res');r.hidden=false;S.resAt=Date.now();window.scrollTo(0,0);CL.cb(r,{wpm,acc,errs,el,n,timeUp});return}   // Qöşiş / Musobaqa: natijani cloud.js ko'rsatadi
- // Umumiy statistika: 10 key faqat vaqtni qöşadi (raqamlar harf tezligi örtaçasini buzmasligi uçun)
+ // Umumiy statistika: 10 belgi faqat vaqtni qöşadi (raqamlar harf tezligi örtaçasini buzmasligi uçun)
  if(S.tk){P.sec+=el;P.day[today()]=(P.day[today()]||0)+el}else addStats(S,timeUp);
  const tb=P.tb=P.tb||{},rec=tb[CL.tid]||{n:0,w:0,a:0,k:0};
  const isRec=rec.n>0&&wpm>rec.w;

@@ -23,12 +23,14 @@ addEventListener('keydown',e=>{
   }else if(S.gm&&S.ending&&!S.done){
    if(now-S.endAt<350)return;
    finish();   // faqat natija oynasini körsatadi (yulduz va ballar körinadi); keyingisiga — yana ENTER
+  }else if(S.gm&&S.game&&S.game.enter&&!S.done){S.game.enter(now)   // Öyinlar: so'z topiş / zanjir — ENTER öyinning özida
   }else if(S.find&&S.found){const b=$('#fgo');if(b)b.click()
-  }else if(S.tk&&!S.done&&!S.gm&&!S.find){typeKey('\u21b5',now)}   // 10 key: Enter — satr oxiridagi belgi (↵)
+  }else if(S.tk&&!S.done&&!S.gm&&!S.find){typeKey('\u21b5',now)}   // 10 belgi: Enter — satr oxiridagi belgi (↵)
   return}
  if(e.key=='Backspace'){
   e.preventDefault();
-  if(S.done||S.find||S.gm||S.i<=0)return;
+  if(S.gm){if(S.game&&S.game.back&&!S.done&&!S.game.over)S.game.back();return}
+  if(S.done||S.find||S.i<=0)return;
   S.i--;S.wr.delete(S.i);paint();return}
  if(S.done||(S.find&&S.found))return;
  const c=charOf(e);if(c===null)return;
@@ -40,7 +42,7 @@ addEventListener('keydown',e=>{
  typeKey(c,now);
 });
 
-// Bitta belgi yozildi (oddiy matn, topiş ekrani, sinov va 10 key uçun umumiy)
+// Bitta belgi yozildi (oddiy matn, topiş ekrani, sinov va 10 belgi uçun umumiy)
 function typeKey(c,now){
  click(c===' '||c==='\u21b5');
  if(S.find){

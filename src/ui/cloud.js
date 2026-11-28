@@ -67,7 +67,7 @@ function login(cb){
 }
 // Bölimlar
 let curV='home';
-function navTo(v){curV=v;contStop();({home,tests,addView,contView,usrView})[v==='home'?'home':v==='tests'?'tests':v==='add'?'addView':v==='cont'?'contView':'usrView']()}
+function navTo(v){curV=v;contStop();({home,tests,games:gamesView,add:addView,cont:contView,usr:usrView})[v]()}
 function gate(v,html){show(v);if(!U){$('#'+v).innerHTML=`<section class="card"><h2>Bu bölim faqat röyhatdan ötganlar uçun</h2><p><button class="pri" id="gb">Kirish / Röyhatdan ötiş</button></p></section>`;$('#gb').onclick=()=>login();return false}return true}
 
 /* ---------- Oyna (dialog): yuqori öngda ✕ tugmasi va oynadan taşqarini bosganda yopiladi ---------- */
