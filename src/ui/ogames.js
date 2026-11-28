@@ -29,23 +29,30 @@ const OGFLAT=OGDEF.flatMap(x=>x.items);
 /* ---------- Menyu ---------- */
 function gamesView(){
  show('games');
- const lv=OGL(),rec=P.og||{},stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+ const rec=P.og||{},stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
  $('#games').innerHTML=`<section class="card"><h2>Öyinlar</h2><p class="mut" style="margin:0">Barça öyinlar özbek tilidagi maʼnoli sözlar bilan öynaladi — öynab turib tez va xatosiz yozişni örganasiz. Öyinni tanlang va yozişni boşlang!</p>
- <div class="lvs"><b>Qiyinlik:</b>${['Oson','Örtaça','Qiyin'].map((n,i)=>`<button class="sm lvb${i==lv?' on':''}" data-lv="${i}">${n}</button>`).join('')}<span class="mut">söz uzunligi va tezlikka taʼsir qiladi</span></div></section>`
+ <div class="ogs">
+  <label class="ogsl"><span class="ogsh"><b>Söz uzunligi</b><output id="oglo">${ogLenTxt()}</output></span><span class="ogsr"><small>qisqa</small><input type="range" id="oglr" min="1" max="10" step="1" value="${ogSet('ogLen')}" aria-label="Söz uzunligi" style="--p:${(ogSet('ogLen')-1)*100/9}%"><small>uzun</small></span></label>
+  <label class="ogsl"><span class="ogsh"><b>Öyin tezligi</b><output id="ogso">${ogSpdTxt()}</output></span><span class="ogsr"><small>sekin</small><input type="range" id="ogsr" min="1" max="10" step="1" value="${ogSet('ogSp')}" aria-label="Öyin tezligi" style="--p:${(ogSet('ogSp')-1)*100/9}%"><small>tez</small></span></label>
+ </div>
+ </section>`
  +OGDEF.map(gr=>`<section class="tg ${gr.cl}"><h3>${gr.g}</h3><div class="tcs">`+gr.items.map(it=>{
   const r=rec[it.id],bg=it.bg.split(',');
   return `<div class="tc gc"><div class="gi" style="background:linear-gradient(135deg,${bg[0]},${bg[1]})">${it.ic}</div><b>${it.n}</b><span class="gd">${it.d}</span><span class="tbest">${r&&r.n?`Yutuq: <b>${r.w}</b> / ${r.n}${r.s?' · '+stars(r.s):''}`:'Hali öynalmagan'}</span><button class="pri" data-g="${it.id}">▶ Öynaş</button></div>`;
  }).join('')+`</div></section>`).join('');
  $('#games').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.lv!=null){P.ogl=+b.dataset.lv;save();gamesView();return}
   if(b.dataset.g)ogStart(b.dataset.g)};
+ // Surgiçlar: harakatlantirganda darhol saqlanadi, menyu qayta çizilmaydi (surgiç qo'lda qolsin uçun)
+ $('#games').oninput=e=>{const r=e.target;if(r.type!=='range')return;
+  const len=r.id==='oglr';P[len?'ogLen':'ogSp']=+r.value;save();
+  r.style.setProperty('--p',(r.value-1)*100/9+'%');
+  $(len?'#oglo':'#ogso').textContent=len?ogLenTxt():ogSpdTxt()};
 }
 function ogStart(id){
  const d=OGFLAT.find(x=>x.id===id);if(!d||!GAMES[id])return;
  CL={id:'og-'+id,og:1,gid:id,pk:1,t:'Öyinlar',k:[],lk:OGK,cw:[],back:()=>navTo('games'),sc:[{t:'G',g:id,kn:OGK}]};CI=0;
  openPr();
 }
-const ogSpd=()=>[.8,1,1.3][OGL()];
 const ogChar=c=>/^[a-zçğöşʼ]$/.test(c);
 
 /* ---------- 1) Söz plitkalari (harf plitkalarining söz varianti) ---------- */
@@ -278,7 +285,7 @@ GAMES.castle=()=>defGame('castle');
 /* ---------- 3) Yöqolğan harflar (sözdan tüşib qolgan harflarni tiklang) ---------- */
 // Sözning ba'zi harflari yöq (kataklar). Yöqolgan harflarni ketma-ket yozib sözni tiklaysiz. Xato harf — vaqt kamayadi.
 GAMES.gaps=function(){
- const st=gStage(),G={title:'Yöqolğan harflar',over:false},lv=OGL(),N=10,words=ogPick(N),HID=[1,2,3][lv],MAXTIME=[70,60,50][lv],BONUS=[6,5,4][lv];
+ const st=gStage(),G={title:'Yöqolğan harflar',over:false},lv=OGL(),N=10,words=ogPick(N),HID=[1,2,3][lv],MAXTIME=Math.round([70,60,50][lv]*ogTf()),BONUS=[6,5,4][lv];
  let wi=0,time=MAXTIME,t=0,bad=0,wait=0,go=false,pos=0,miss=[];
  const cw=()=>words[Math.min(wi,N-1)];
  const ts=()=>clamp(Math.min(54,(st.W-48)/Math.max(4,cw().length)-10),34,54);
@@ -340,7 +347,7 @@ GAMES.gaps=function(){
 
 /* ---------- 4) Harflar aralaşdi (anagram) ---------- */
 GAMES.anagram=function(){
- const st=gStage(),G={title:'Harflar aralaşdi',over:false},lv=OGL(),N=8,words=ogPick(N),BONUS=[9,8,7][lv],MAXTIME=[60,50,40][lv];
+ const st=gStage(),G={title:'Harflar aralaşdi',over:false},lv=OGL(),N=8,words=ogPick(N),BONUS=[9,8,7][lv],MAXTIME=Math.round([60,50,40][lv]*ogTf());
  let wi=0,pos=0,time=MAXTIME,t=0,bad=0,tiles=[],wait=0,go=false,okp=0;
  const cw=()=>words[Math.min(wi,N-1)];
  const ts=()=>clamp(Math.min(54,(st.W-48)/Math.max(4,cw().length)-10),34,54);
@@ -408,13 +415,19 @@ function ogStarters(){
  ogDict().forEach(w=>{const c=w[0];(OGST[c]=OGST[c]||[]).push(w)});return OGST;
 }
 GAMES.chain=function(){
- const st=gStage(),G={title:'Söz zanjiri',over:false},lv=OGL(),DICT=ogDict(),SR=ogStarters(),GOAL=[8,10,12][lv],TL=[32,24,17][lv];
- const first=ogPick(1,{len:[4,5]})[0],used=new Set([first]);
- let chain=[first],buf='',need='',lives=3,tl=TL,t=0,msg='',msgT=0,shk=0,hint='',go=false,pops=[];
+ const st=gStage(),G={title:'Söz zanjiri',over:false},lv=OGL(),DICT=ogDict(),SR=ogStarters(),GOAL=[8,10,12][lv],TL=Math.round([40,32,25][lv]*ogTf()),LV=4;
+ const first=ogPick(1,{len:[4,6]})[0],used=new Set([first]);
+ let chain=[first],buf='',need='',lives=LV,tl=TL,t=0,msg='',msgT=0,shk=0,hint='',hw='',go=false,pops=[];
  const unusedFor=c=>(SR[c]||[]).filter(w=>!used.has(w)),CUR=ogCur();
- function setNeed(){const w=chain[chain.length-1];let i=w.length-1;need=w[i];while(i>0&&!unusedFor(need).length){i--;need=w[i]}buf=need;tl=TL;hint='';}
- setNeed();
  const say=(m,d)=>{msg=m;msgT=d||2};
+ // Keyingi harf: öxirgi harf; agar u harfdan boşlanadigan söz kam (ğ, ö, ʼ ...) bö'lsa — oldingi harfga ötiladi
+ function setNeed(){
+  const w=chain[chain.length-1],last=w[w.length-1];let best=last,bn=-1,pick='';
+  for(let i=w.length-1;i>=0;i--){const n=unusedFor(w[i]).length;if(n>=5){pick=w[i];break}if(n>bn){bn=n;best=w[i]}}
+  need=pick||best;buf=need;tl=TL;hint='';hw='';
+  if(need!==last&&chain.length>1)say('«'+last.toUpperCase()+'» dan boşlanadigan söz kam — «'+need.toUpperCase()+'» harfidan davom eting',3.2);
+ }
+ setNeed();
  function lose1(why){
   lives--;shk=.35;S.err+=1;snd.miss();say(why,2.4);
   if(lives<=0){finishGame(G,false,'Zanjir '+(chain.length-1)+' ta söz — ENTER bosing');return}
@@ -425,7 +438,9 @@ GAMES.chain=function(){
   for(let i=pops.length-1;i>=0;i--){pops[i].l-=dt;if(pops[i].l<=0)pops.splice(i,1)}
   if(G.over||!go)return;
   tl-=dt;
-  if(tl<=TL*.55&&!hint){const c=unusedFor(need).filter(w=>w.length<=8&&CUR.has(w));const w=c.length?c[Math.random()*c.length|0]:unusedFor(need)[0];if(w)hint=w.slice(0,2)}
+  // Yordam: vaqtning 40% ö'tgaç söz'ning 2 ta, 70% ö'tgaç 3 ta harfi körsatiladi (tanish sözlardan)
+  if(!hw&&tl<=TL*.6){const c=unusedFor(need).filter(w=>w.length<=8&&CUR.has(w)),l=c.length?c:unusedFor(need);hw=l[Math.random()*l.length|0]||''}
+  if(hw)hint=hw.slice(0,tl<=TL*.3?3:2);
   if(tl<=0){lose1('Vaqt tugadi');if(!G.over)setNeed()}
  }
  function link(X,x,y){X.strokeStyle='#8a5a2b';X.lineWidth=4;X.beginPath();X.ellipse(x-6,y,9,6,0,0,TAU);X.stroke();X.beginPath();X.ellipse(x+6,y,9,6,0,0,TAU);X.stroke()}
@@ -465,7 +480,7 @@ GAMES.chain=function(){
   X.font=`700 15px ${SANS}`;X.fillStyle=msgT>0?'#e0453f':'#62788d';
   X.fillText(msgT>0?msg:!go?'Yozişni boşlang — vaqt hisoblanadi! (ENTER — jönatiş)':hint?`Yordam: «${hint}…» bilan boşlanadigan söz bor`:'ENTER — sözni jönatiş · Backspace — öçiriş',W/2,iy+100);
   for(const p of pops){X.globalAlpha=clamp(p.l/.4,0,1);X.font=`900 24px ${SANS}`;X.fillStyle='#2fae5f';X.fillText(p.t,p.x,p.y-(1-p.l/.9)*40);X.globalAlpha=1}
-  hud(X,W,lives,3,(chain.length-1)/GOAL,(chain.length-1)+' / '+GOAL);
+  hud(X,W,lives,LV,(chain.length-1)/GOAL,(chain.length-1)+' / '+GOAL);
  }
  G.key=c=>{
   if(G.over)return -1;
@@ -477,8 +492,9 @@ GAMES.chain=function(){
   if(G.over)return;go=true;
   const w=buf;
   if(w.length<3){shk=.3;say('Juda qisqa — kamida 3 harf');return}
-  if(used.has(w)){lose1('Bu söz ishlatilgan');return}
-  if(!DICT.has(w)){lose1('Bu söz lüğatda yöq');return}
+  // Xato söz: jon ketadi va yozilgan harflar tozalanadi (keyingi söz eskisiga qö'şilib qolmasin)
+  if(used.has(w)){lose1('Bu söz ishlatilgan');buf=need;return}
+  if(!ogValid(w)){lose1('Bu söz lüğatda yöq («'+w+'»)');buf=need;return}
   used.add(w);chain.push(w);pops.push({t:'+1',x:st.W/2,y:st.H*.58,l:.9});
   burst(st,st.W/2,st.H*.62,'#2fae5f',16);snd.word();
   if(chain.length-1>=GOAL){finishGame(G,true);return}

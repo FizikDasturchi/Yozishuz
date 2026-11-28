@@ -42,43 +42,43 @@ const UN=[
 // Söz banki. Har bir söz — özbek tilida ma'noli. Harflar tartib bilan (örganilgan harflar bö'yiça) avtomatik tanlanadi.
 const WORDS=`
 asal dala kalla salla alla dalda fasl
-şakl hafsala halal
-ikki ilk iş dedi dedik işla gilas eski elak kişi kes sel fil ekiş esdalik şişa ikkala ahil asil
+şakl hafsala halol
+ikki ilk iş dedi dedik işla gilos eski elak kişi kes sel fil ekiş esdalik şişa ikkala ahil asil
 gul usul dolu olis oş asos oila odil sodda kulgi duo lola şola hosil solih kulol oldi gulladi
-ota asr ertak terak turli tuş keldi ketdi sirli dars sirk şahar sahro dori ertaga ketdik keldik turdi ular tola toş tur iloj rost tort dost dostlar otaş sirt tuhfa rohat
-qayta qaysi pul qop payt yiqildi qarsak qisqa pastki yoş poyga qar qora yurak yer yil paşşa qişloq qirol pilla pahta pol qatiq qatra quyoş quş toy qasr sayyora şoyi paypoq pirpirak yaproq oyoq qayiq quyi ayiq qulf qiş tuya yoqa parda ayol
+ota asr ertak terak turli tuş keldi ketdi sirli dars şahar sahro dori ertaga ketdik keldik turdi ular tola toş tur iloj rost tort döst döstlar otaş sirt tuhfa rohat
+qayta qaysi pul qop payt yiqildi qarsak qisqa pastki yoş poyga qar qora yurak yer yil paşşa qişloq qirol pilla paxta pol qatiq qatra quyoş quş toy qasr sayyora şoyi paypoq pirpirak yaproq oyoq qayiq quyi ayiq qulf qiş tuya yoqa parda ayol
 köl tör yöl köp yöq ötkir ğalla ğişt ğayrat ğor töğri öğil ğoya ğurur öyla qöy qöl qöşiq qöriq körpa ölka körsat öqi toğ soğ yoğ tuğ ötdi öqiş köprik yölak yöqot töqay köylak
 non ona men sen bola kitob salom maktab qalam bilan bahor nima bilim mehnat bölim boğ ğalaba olma anor banan şamol baliq bulut bodom mehr maşina maşq maslahat mamlakat mehmon maydon daryo qanot bayroq bino burun beşik inson daftar sinf sinfdoş nom nur nafas namuna nihol nok olmos sabr sabab tomon tamom umid sunbula bu bir bor bil barg bekat kun tun bugun ming tong yangi qanday nega menga senga şunday mana muşuk maymun bulbul bayram baraka baland oltin kumuş aka uka opa singil bobo amaki toğa
 zor xona vaqt uzum yozuv xalq xizmat zavq daraxt kuz qiz xazina vazifa zamin bozor zebra xarita xat xabar xotira xursand zehn yulduz ziyo zamon zargar varaq vatan vodiy viloyat xamir xola xayol tuz qaz tez yoz ozod izla aziz zukko zakovat buvi tovuq uzoq ovoz savol javob sovğa devor dehqon mavzu zavod ziyofat ozuqa oziq zahmat
 çoy çiroy çiroq çaman çaqmoq çiziq çopon çarx çeçak çöl çorşanba çin çelak çamadon çaqaloq çiqiş çaşma çoyxona çiroyli çapan çizma çigit çodir çumçuq çanqoq çavandoz çuqur çegara
-maʼno eʼlon maʼlum taʼlim maʼqul eʼtibor maʼnaviyat taʼsir maʼdan taʼm daʼvo raʼno maʼrifat meʼmor şeʼr taʼmir maʼruza jamʼiyat
+maʼno eʼlon maʼlum taʼlim maʼqul eʼtibor maʼnaviyat taʼsir maʼdan taʼm daʼvo raʼno maʼrifat meʼmor şeʼr taʼmir maʼruza jamiyat
 `.split(/\s+/).filter(Boolean);
 // Qöşimcha söz banki (kengaytirilgan): mavzular bö'yiça — hayvon, meva, oila, maktab, uy, rang, fasl...
 const WORDS2=`
 sal kal ala aka dada daf kaf lak sajda alaf falsafa sahifa jiddi silsila alif dalil tahlil taklif tafsir taşkil
 tarif taraf harf kerak erk fikr sehr jar jarroh orol sahar hatto teri ter tur tor toş tiş tuş asos usta teşik
 eşit eşitdi atlas adras idrok odat aslida hali hol ahli dalolat adolat hudud tirsak ketiş keliş işlaş iştirok
-teşa tilak doira dastur dostlik olti sutka sirka katta tilla turiş gulli sodda sirli turli asli işlar gul boğ
+teşa tilak doira dastur döstlik olti sirka katta tilla turiş gulli sodda sirli turli asli işlar gul boğ
 toğ daryo dengiz köl yer osmon yulduz quyoş bulut yomğir qor şamol tuman havo olov suv muz qum tuproq ötloq
 örmon vodiy çöl dala soy buloq şarşara sayyora koinot raketa kosmos oydin daraxt barg şox ildiz gilos olma anor
-uzum nok behi şaftoli örik olxöri anjir qovun tarvuz limon banan sabzi piyoz kartoşka pomidor bodring sarimsoq
+uzum nok behi şaftoli örik olxöri anjir qovun tarvuz limon banan sabzi piyoz pomidor bodring sarimsoq
 qalampir karam turp lavlagi meva mevalar sabzavot eçki qöy sigir tuya eşak muşuk quyon tulki böri ayiq şer fil
-maymun zebra burgut çumçuq kaptar bulbul tovuq xöroz ördak baliq kit delfin toşbaqa qurbaqa ilon çumoli asalari
+maymun zebra burgut çumçuq kaptar bulbul tovuq xöroz ördak baliq kit toşbaqa qurbaqa ilon çumoli asalari
 kapalak ari paşşa hayvon quş uya ota ona uka opa singil buva buvi bobo momo amaki toğa xola amma qiz bola
-farzand döst qöşni öqituvçi öquvçi talaba şifokor haydovçi quruvçi dehqon oşpaz yozuvçi şoir rassom sportçi
-uçuvçi kitob daftar qalam ruçka maktab sinf dars imtihon baho savol javob söz gap matn şeʼr ertak hikoya rasm
-xarita doska stol stul parta sumka luğat alifbo hisob raqam son bilim ilm aql ğoya masala misol maşq yozuv öqiş
+farzand döst qöşni öqituvçi öquvçi talaba şifokor haydovçi quruvçi dehqon oşpaz yozuvçi şoir rassom
+uçuvçi kitob daftar qalam maktab sinf dars imtihon baho savol javob söz gap matn şeʼr ertak hikoya rasm
+xarita parta luğat alifbo hisob raqam son bilim ilm aql ğoya masala misol maşq yozuv öqiş
 yoziş kutubxona xona eşik deraza devor tom hovli oşxona divan gilam körpa yostiq çiroq soat oyna kalit qulf
 idiş kosa piyola qoşiq piçoq çoynak non şörva somsa manti palov lağmon sut qatiq qaymoq pişloq tuxum göşt asal
 şakar tuz yoğ çoy şarbat şirinlik tort bugun ertaga keça ertalab kun tun tong keç hafta yil fasl bahor yoz kuz
-qiş daqiqa soniya bayram navröz duşanba seşanba çorşanba payşanba juma şanba yakşanba qizil sariq yaşil kök
+qiş daqiqa bayram navröz duşanba seşanba çorşanba payşanba juma şanba yakşanba qizil sariq yaşil kök
 qora puşti binafşa kiçik uzun qisqa baland past keng yangi eski yaxşi çiroyli issiq sovuq şirin nordon aççiq
 yengil oğir tez sekin toza mazali kuçli dono mard jasur mehribon aqlli sodiq halol oçiq yopiq töla böş quruq
 qalin yupqa yumşoq qattiq tiniq sokin xursand baxtli soğlom yozdi öqidi kuldi işladi öynadi sakradi uçdi
 yugurdi suzdi bordi kördi topdi keldi ketdi turdi öylaydi yozadi öqiydi boşla tugat davom töxta kuta yordam
 vatan xalq tinçlik döstlik mehnat hunar ziyo umid orzu maqsad ğalaba kuç quvonç baxt hayot odam inson yurt
-şahar qişloq mahalla köça yöl köprik bozor dökon poyezd maşina velosiped samolyot kema avtobus bekat vokzal
-boğça stadion kino teatr muzey park bino minora masjid madrasa salom rahmat marhamat xayr xuş iltimos keçirasiz
+şahar qişloq mahalla köça yöl köprik bozor dökon maşina samolyot kema bekat
+boğça kino teatr muzey park bino minora masjid madrasa salom rahmat marhamat xayr xuş iltimos keçirasiz
 mehmon mezbon dasturxon bir ikki tört beş yetti sakkiz töqqiz yuz ming yoşlik qariya bolalik yigit qizça ukam
 opam akam onam otam singlim toğli dengizda kölda daryoda dalada boğda uyda maktabda yopdi içdi ekdi çizdi qöşiq
 aytdi raqs öyin öyinçoq töp arğimçoq sirpançiq uçar oltin kumuş temir mis yoğoç şişa qoğoz mato igna boş köz
@@ -89,13 +89,16 @@ halollik jasorat sabr
 // Bosh harf bilan boşlanadigan sözlar (Bosh harflar darsidan keyin)
 const CAPS='Ata Ona Özbek Ğalaba Ilm Bahor Qalam Toşkent Samarqand Buxoro Xiva Namangan Andijon Farğona Navoiy Nukus Özbekiston Vatan Zamin Qarşi Termiz Ahmad Dilnoza Aziza Sardor Jasur Nodira Bobur Madina Malika Sevara Farhod Zafar Anvar Laylo Qaşqadaryo Sirdaryo Jizzax Surxondaryo Xorazm Margʻilon Qöqon Urganç Guliston Çirçiq Angren Denov Zarafşon'.split(' ').map(w=>w.replace('ʻ','ğ'));
 // Nuqta va vergulli iboralar
-const PH=['Ota, ona.','Bahor keldi.','Köl, boğ.','Qalam, kitob.','Salom, dost.','Quyoş çiqdi.','Men keldim.','Biz keldik.','Toşkent, Buxoro.','Bu bahor.','Qiş keldi, qar yoğdi.','Bulut, yomğir.','Yurt, vatan.','Bugun havo issiq.','Biz maktabga bordik.','Ona, men keldim.','Gul oçildi.','Bahor keldi, gul oçildi.','Osmon moviy, quyoş yorqin.','Dostlar, salom.','Daryo, toğ, dala.','Men yozaman.','Sen öqiysan.','Quyoş çiqdi, tong otdi.','Bola öynadi.','Ona non yopdi.','Kitob, daftar, qalam.','Olma, anor, uzum.','Yoz keldi, kun issiq.','Biz dostmiz.','Ustoz, rahmat.','Maktab, sinf, dars.','Tong otdi, quş sayradi.','Men öqiyman, sen yozasan.','Ota, ona, aka, uka.','Qiş, bahor, yoz, kuz.','Non, osh, suv, çoy.'];
+const PH=['Ota, ona.','Bahor keldi.','Köl, boğ.','Qalam, kitob.','Salom, döst.','Quyoş çiqdi.','Men keldim.','Biz keldik.','Toşkent, Buxoro.','Bu bahor.','Qiş keldi, qar yoğdi.','Bulut, yomğir.','Yurt, vatan.','Bugun havo issiq.','Biz maktabga bordik.','Ona, men keldim.','Gul oçildi.','Bahor keldi, gul oçildi.','Osmon moviy, quyoş yorqin.','Dostlar, salom.','Daryo, toğ, dala.','Men yozaman.','Sen öqiysan.','Quyoş çiqdi, tong otdi.','Bola öynadi.','Ona non yopdi.','Kitob, daftar, qalam.','Olma, anor, uzum.','Yoz keldi, kun issiq.','Biz döstmiz.','Ustoz, rahmat.','Maktab, sinf, dars.','Tong otdi, quş sayradi.','Men öqiyman, sen yozasan.','Ota, ona, aka, uka.','Qiş, bahor, yoz, kuz.','Non, osh, suv, çoy.'];
 
 let XB=[];try{XB=JSON.parse(localStorage.getItem('yozish.bank'))||[]}catch(e){}
 // Yoqimsiz / ma'nosiz sözlar — banka hech qaçon tüşmaydi (ustoz qöşgan sözlardan ham olib tashlanadi)
 const BLOCK=new Set('kasal jasad ajal hasad jahl kesak urdi qurt öğri çirik çivin öt meʼda ahd kel şaşka gajak saf ruh qirq tuyoq tirik'.split(' '));
 // Izohli lüğatdagi BARÇA sözlar (uzdict.js, ~30 ming) ham söz bankiga qö'şiladi: darslarda har bir dars uçun öziga mos (örganilgan harflardan tuzilgan) sözlar random tanlanadi.
 const UZW=(typeof UZD==='string'?UZD.split(' '):[]).filter(w=>w.length>=3);
+const UZCS=new Set((typeof UZC==='string'?UZC.split(' '):[]).concat(WORDS,WORDS2));
+// Darslarda (imkon bölsa) faqat tanish, kündalik sözlar beriladi; yetmasa — butun lüğatdan
+const pref=a=>{const c=a.filter(w=>UZCS.has(w));return c.length>=12?c:a};
 const BANK=[...new Set(WORDS.concat(WORDS2,CAPS,PH,XB,UZW))].filter(w=>!BLOCK.has(w.toLowerCase()));
 
 // Xilma-xillik: qaysi söz necha marta berilganini eslab qoladi — kam berilganlari birinçi tanlanadi
@@ -157,8 +160,8 @@ UN.forEach(u=>u.ls.forEach(l=>{
   const typ=w=>[...w].every(c=>s.has(c)||(capOn&&s.has(c.toLowerCase())));
   if(l.cap)l.w=BANK.filter(w=>typ(w)&&/^[A-ZÖĞŞÇ]/.test(w)&&!/[ ,.]/.test(w));
   else if(l.ph)l.w=PH.filter(typ);
-  else l.w=BANK.filter(w=>typ(w)&&[...w].some(c=>l.k.includes(c)));
-  cw=BANK.filter(typ);
+  else l.w=pref(BANK.filter(w=>typ(w)&&[...w].some(c=>l.k.includes(c))));
+  cw=pref(BANK.filter(typ));
  }
  l.lk=lk;l.cw=cw;l.id='k'+ALL.length;l.sc=mk(l,prev);ALL.push(l);
 }));

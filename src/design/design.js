@@ -244,8 +244,20 @@ html.lite{scroll-behavior:auto}
 .lite .shake{animation:none}
 /* Öyinlar bölimi */
 .tg.u3{background:#9b5cff}.tg.u4{background:#ec4fbe}
-.lvs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-.lvb.on,.lvb.on:hover:not(:disabled){background:var(--sun);border-color:var(--sund);box-shadow:0 3px 0 var(--sund)}
+/* Öyinlar sozlamasi: gorizontal surgiçlar (telefondagi ovoz balandligi kabi) */
+.ogs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 28px;margin-top:16px}
+.ogsl{display:block;cursor:default}
+.ogsh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.ogsh b{font-size:16px}.ogsh output{font-weight:800;color:var(--skyd);background:#f1faff;border-radius:999px;padding:1px 12px;font-size:15px;white-space:nowrap}
+.ogsr{display:flex;align-items:center;gap:10px}.ogsr small{color:var(--mut);font-size:13px;min-width:38px}.ogsr small:last-child{text-align:right}
+.ogs input[type=range]{--p:50%;flex:1;min-width:0;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.ogs input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:999px;border:2px solid var(--bd);background:linear-gradient(90deg,var(--sun) var(--p),#eaf5fc var(--p))}
+.ogs input[type=range]::-moz-range-track{height:10px;border-radius:999px;border:2px solid var(--bd);background:#eaf5fc}
+.ogs input[type=range]::-moz-range-progress{height:10px;border-radius:999px;background:var(--sun)}
+.ogs input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid var(--sund);box-shadow:0 3px 0 var(--sund)}
+.ogs input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--sund);box-shadow:0 3px 0 var(--sund)}
+.ogs input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+.ogs input[type=range]:focus-visible{outline:3px solid var(--skyd);outline-offset:2px;border-radius:999px}
 .gc{align-items:stretch;text-align:left;gap:8px}
 .gc>b{font-size:20px;line-height:1.25}
 .gi{height:88px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:48px;line-height:1;box-shadow:inset 0 -6px 0 rgba(0,0,0,.14)}
