@@ -2,8 +2,8 @@
    ogwords.js — "Öyinlar" bölimi uçun mavzuli söz banki.
    Barça sözlar özbek tilida ma'noli, mavzular bö'yiça jamlangan (mavzu — maslahat sifatida körsatiladi).
    Yangi söz qöşiş: kerakli mavzuning qatoriga probel bilan yozing (yangi alifboda: ş ç ö ğ).
-   Provides: OGC, OGW, OGCAT, OGK, OGL, ogPick, ogFive, ogDict
-   Depends: lessons.js (BANK, BLOCK, pickN), storage.js (P)
+   Provides: OGC, OGW, OGCAT, OGK, OGL, ogPick, ogDict, ogCur
+   Depends: lessons.js (BANK, BLOCK, pickN), storage.js (P), uzdict.js (UZD)
    ============================================================ */
 const OGC=[
 {id:'hayvon',t:'Hayvonlar',w:'ayiq böri tulki quyon sigir eşak tuya eçki muşuk maymun jirafa timsoh kiyik yilqi burgut kaptar tovuq xöroz ördak baliq ilon qurbaqa toşbaqa çumoli kapalak asalari delfin şer fil zebra bulbul laylak qarğa çumçuq bedana kaklik arslon yölbars buzoq qöy kuçuk qönğiz tuyaquş qirğiy'},
@@ -38,6 +38,7 @@ function ogPick(n,o){
  while(p.length<n*2&&(a>3||b<10)){a=Math.max(3,a-1);b=Math.min(10,b+1);p=f()}
  return pickN(p,Math.min(n,p.length));
 }
-// Wordle uçun: aynan 5 harfli sözlar (javoblar) va ruxsat etilgan taxminlar (butun lüğat)
-const ogFive=()=>OGW.filter(w=>w.length==5);
-const ogDict=(()=>{let D=null;return()=>D||(D=new Set(OGW.concat(BANK.filter(w=>/^[a-zçğöşʼ]{3,12}$/.test(w)))))})();
+// Lüğat (söz bor-yöqligini tekşiriş uçun): öyinlarning özbek sözlari + dars sözlari + butun izohli lüğat (uzdict.js, ~30 ming söz)
+const ogDict=(()=>{let D=null;return()=>D||(D=new Set(OGW.concat(BANK.filter(w=>/^[a-zçğöşʼ]{3,14}$/.test(w)),typeof UZD==='string'?UZD.split(' '):[])))})();
+// Yordam (hint) uçun faqat tanish, "tözuk" sözlar: öyinlar va dars sözlari
+const ogCur=(()=>{let D=null;return()=>D||(D=new Set(OGW.concat(BANK.filter(w=>/^[a-zçğöşʼ]{3,10}$/.test(w)))))})();

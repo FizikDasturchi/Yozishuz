@@ -159,10 +159,11 @@ function wordSprite(w,size,pos,bad,dark){
  const cy=Hd/2;
  for(let j=0;j<w.length;j++){
   const x=pad+j*cw,cur=j==pos;
-  if(cur){rr(X,x-2,cy-size*.62,cw+2,size*1.24,8);X.fillStyle=bad?'rgba(255,90,95,.85)':'rgba(255,224,102,.95)';X.fill()}
+  if(cur){rr(X,x-2,cy-size*.62,cw+2,size*1.24,8);X.fillStyle=bad?'#ff5a5f':'#ffe066';X.fill();X.lineWidth=2.5;X.strokeStyle=bad?'#c8323a':'#e0a200';X.stroke()}
   X.lineWidth=5;X.lineJoin='round';
-  if(!dark||!cur){X.strokeStyle='rgba(20,30,60,.75)';X.strokeText(w[j],x+cw*.1,cy+1)}
-  X.fillStyle=cur?'#24384d':j<pos?'#58e07a':'#fff';X.fillText(w[j],x+cw*.1,cy+1);
+  // Joriy harf: qora kontur ÇIZILMAYDI (aks holda sariq quti ustida harf qop-qora dog'ga aylanardi) — yorqin quti ustida toza qora harf.
+  if(!cur){X.strokeStyle='rgba(20,30,60,.75)';X.strokeText(w[j],x+cw*.1,cy+1)}
+  X.fillStyle=cur?(bad?'#fff':'#1b2a3d'):j<pos?'#58e07a':'#fff';X.fillText(w[j],x+cw*.1,cy+1);
  }
  sp={c,w:Wd,h:Hd,cx:pad+w.length*cw/2};WCACHE.set(key,sp);return sp;
 }
