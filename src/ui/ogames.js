@@ -57,7 +57,7 @@ const ogChar=c=>/^[a-zçğöşʼ]$/.test(c);
 
 /* ---------- 1) Söz plitkalari (harf plitkalarining söz varianti) ---------- */
 GAMES.wtiles=function(){
- const st=gStage(),G={title:'Söz plitkalari',over:false},N=[10,12,14][OGL()],words=ogPick(N);
+ const st=gStage(),G={title:'Söz plitkalari',over:false},words=ogPick([10,12,14][OGL()]),N=words.length;
  let live=[],pops=[],sp=0,done=0,lives=3,combo=0,flash=0,t=0,pos=0,bad=0,last=-1;
  const LN=[.2,.5,.8],fs=()=>clamp(st.W/26,19,28),th=()=>fs()*2.2,floor=()=>st.H-18;
  const tw=w=>clamp(w.length*fs()*.7+36,96,st.W*.46);
@@ -111,6 +111,7 @@ GAMES.wtiles=function(){
  };
  G.target=()=>live[0]?live[0].w[pos]:'';
  G.status=()=>`${done} / ${N}`;
+ G.prog=()=>N?done/N:0;
  loop(G,st,upd,drw);return G;
 };
 
@@ -122,8 +123,8 @@ GAMES.robot=kn=>robotGame(kn,gItems(kn,[5,6,7][OGL()]),'Sakrovçi robot');
 // Bir vaqtda körinayotgan sözlarning birinçi harfi har xil bölişi kerak — şuning uçun qulflaş aniq.
 function defGame(kind){
  const rain=kind=='rain',st=gStage(),G={title:rain?'Söz yomğiri':'Qalʼa himoyaçisi',over:false};
- const lv=OGL(),N=[12,16,20][lv],sp=ogSpd(),maxOn=3+lv,MAXL=5;
- const queue=ogPick(N+8);
+ const lv=OGL(),N0=[12,16,20][lv],sp=ogSpd(),maxOn=3+lv,MAXL=5;
+ const queue=ogPick(N0+8),N=(CL&&CL.sw)?queue.length:N0;   // bosqiçda — matndagi barça sözlar
  let ents=[],spawned=0,done=0,lives=MAXL,t=0,lock=null,nextIn=.9,flash=0,fl=[],bolts=[],ar=[],wob=0;
  const gy=()=>st.H-(rain?42:50),TX=()=>clamp(st.W*.1,64,100);
  const alive=()=>ents.filter(e=>!e.dead);
@@ -276,6 +277,7 @@ function defGame(kind){
  };
  G.target=()=>{if(lock&&!lock.dead)return lock.w[lock.pos];const n=alive().sort(threat)[0];return n?n.w[0]:''};
  G.status=()=>`${done} / ${N}`;
+ G.prog=()=>N?done/N:0;
  loop(G,st,upd,rain?drawRain:drawCastle);return G;
 }
 function cloudC(X,x,y,s,col){X.fillStyle=col;X.beginPath();X.arc(x,y,16*s,0,TAU);X.arc(x+20*s,y-9*s,20*s,0,TAU);X.arc(x+42*s,y-2*s,15*s,0,TAU);X.arc(x+22*s,y+6*s,17*s,0,TAU);X.fill()}
@@ -285,7 +287,7 @@ GAMES.castle=()=>defGame('castle');
 /* ---------- 3) Yöqolğan harflar (sözdan tüşib qolgan harflarni tiklang) ---------- */
 // Sözning ba'zi harflari yöq (kataklar). Yöqolgan harflarni ketma-ket yozib sözni tiklaysiz. Xato harf — vaqt kamayadi.
 GAMES.gaps=function(){
- const st=gStage(),G={title:'Yöqolğan harflar',over:false},lv=OGL(),N=10,words=ogPick(N),HID=[1,2,3][lv],MAXTIME=Math.round([70,60,50][lv]*ogTf()),BONUS=[6,5,4][lv];
+ const st=gStage(),G={title:'Yöqolğan harflar',over:false},lv=OGL(),words=ogPick(10),N=words.length,HID=[1,2,3][lv],MAXTIME=Math.round([70,60,50][lv]*ogTf()),BONUS=[6,5,4][lv];
  let wi=0,time=MAXTIME,t=0,bad=0,wait=0,go=false,pos=0,miss=[];
  const cw=()=>words[Math.min(wi,N-1)];
  const ts=()=>clamp(Math.min(54,(st.W-48)/Math.max(4,cw().length)-10),34,54);
@@ -342,12 +344,13 @@ GAMES.gaps=function(){
  };
  G.target=()=>'';   // yöqolgan harfni körsatmaymiz — javobni oçib qöymaslik uçun
  G.status=()=>`${Math.min(wi+1,N)} / ${N}`;
+ G.prog=()=>N?Math.min(wi,N)/N:0;
  loop(G,st,upd,drw);return G;
 };
 
 /* ---------- 4) Harflar aralaşdi (anagram) ---------- */
 GAMES.anagram=function(){
- const st=gStage(),G={title:'Harflar aralaşdi',over:false},lv=OGL(),N=8,words=ogPick(N),BONUS=[9,8,7][lv],MAXTIME=Math.round([60,50,40][lv]*ogTf());
+ const st=gStage(),G={title:'Harflar aralaşdi',over:false},lv=OGL(),words=ogPick(8),N=words.length,BONUS=[9,8,7][lv],MAXTIME=Math.round([60,50,40][lv]*ogTf());
  let wi=0,pos=0,time=MAXTIME,t=0,bad=0,tiles=[],wait=0,go=false,okp=0;
  const cw=()=>words[Math.min(wi,N-1)];
  const ts=()=>clamp(Math.min(54,(st.W-48)/Math.max(4,cw().length)-10),34,54);
@@ -405,6 +408,7 @@ GAMES.anagram=function(){
  };
  G.target=()=>'';
  G.status=()=>`${Math.min(wi+1,N)} / ${N}`;
+ G.prog=()=>N?Math.min(wi,N)/N:0;
  loop(G,st,upd,drw);return G;
 };
 

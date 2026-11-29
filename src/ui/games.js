@@ -75,7 +75,7 @@ function gSeq(kn,n){
 }
 // Söz öyinlari uçun: ma'noli sözlar; yetmasa — harf bö'laklari bilan to'ldiriladi (öyin hamişa işlaydi)
 function gItems(kn,n){
- if(CL&&CL.og)return ogPick(n);   // Öyinlar bölimi: mavzuli, ma'noli sözlar (ogwords.js)
+ if(CL&&(CL.og||CL.sw))return ogPick(n);   // Öyinlar bölimi: mavzuli, ma'noli sözlar (ogwords.js)
  const w=gWords(kn,n);
  if(w.length>=n)return w;
  return sh(w.concat(chunks(kn,n-w.length,(kn||[]).slice(-3))));
@@ -306,6 +306,7 @@ function robotGame(kn,items,title){
  };
  G.target=()=>idx<N&&!jm?items[idx][pos]:'';
  G.status=()=>`Platforma ${Math.min(idx+1,N)} / ${N}`;
+ G.prog=()=>N?idx/N:0;
  loop(G,st,upd,drw);
  return G;
 }
@@ -324,7 +325,7 @@ function drawCar(X,x,y,c,wa){
 }
 GAMES.race=function(kn){
  const st=gStage(),G={title:'Poyga',over:false},words=gItems(kn,8),text=words.join(' '),total=text.length;
- const cps=CL&&CL.og?[1.15,1.6,2.1][OGL()]:1.15+Math.min(.55,Math.max(0,ALL.indexOf(CL))*.03);
+ const cps=CL&&(CL.og||CL.sw)?[1.15,1.6,2.1][OGL()]:1.15+Math.min(.55,Math.max(0,ALL.indexOf(CL))*.03);
  let i=0,bad=0,bot=0,go=false,di=0,db=0,t=0,wa=0,road=0;
  function upd(dt){
   t+=dt;bad=Math.max(0,bad-dt);
@@ -370,6 +371,7 @@ GAMES.race=function(kn){
  };
  G.target=()=>text[i]||'';
  G.status=()=>`Poyga: ${Math.round(i/total*100)}%`;
+ G.prog=()=>total?i/total:0;
  loop(G,st,upd,drw);
  return G;
 };
@@ -477,6 +479,7 @@ GAMES.rocket=function(kn){
  };
  G.target=()=>wi<N?words[wi][pos]:'';
  G.status=()=>`Söz ${Math.min(wi+1,N)} / ${N}`;
+ G.prog=()=>N?wi/N:0;
  loop(G,st,upd,drw);
  return G;
 };

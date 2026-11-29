@@ -31,7 +31,9 @@ const OGK='abdefghijklmnopqrstuvxyzçğöşʼ'.split('');
 /* Sozlamalar (Öyinlar bölimidagi gorizontal surgiçlar): P.ogLen — söz uzunligi 1..10, P.ogSp — öyin tezligi 1..10.
    Standart — 5 (örtaça). Eski "Qiyinlik" (oson/örtaça/qiyin) endi tezlik surgiçidan hisoblanadi (OGL: 0/1/2). */
 const OGLENS=[[3,4],[3,5],[3,6],[4,6],[4,7],[5,8],[5,9],[6,9],[6,10],[7,10]];
-const ogSet=k=>{const v=Math.round(+((typeof P!=='undefined'&&P)||{})[k]);return v>=1&&v<=10?v:5};
+// Musobaqa/Bellaşuv bosqiçida (CL.sw bor va maşq ekrani açiq) hamma uçun bir xil standart (5) — özining surgiç sozlamasi ta'sir qilmaydi
+const ogStage=()=>typeof CL!=='undefined'&&!!CL&&!!CL.sw&&typeof $==='function'&&!!$('#pr')&&!$('#pr').hidden;
+const ogSet=k=>{if(ogStage())return 5;const v=Math.round(+((typeof P!=='undefined'&&P)||{})[k]);return v>=1&&v<=10?v:5};
 const ogLen=()=>OGLENS[ogSet('ogLen')-1];
 const ogSpd=()=>.6+.1*(ogSet('ogSp')-1);                       // 0.6× … 1.5× (5 — odatiy tezlik)
 const ogTf=()=>Math.min(1.7,Math.max(.7,1/ogSpd()));           // vaqt koeffitsiyenti: sekin öyinda vaqt köp
@@ -42,6 +44,8 @@ const ogSpdTxt=()=>['Juda sekin','Sekin','Sekin','Örtaça','Örtaça','Örtaça
 const ogCur=(()=>{let D=null;return()=>D||(D=new Set(OGW.concat(typeof UZC==='string'?UZC.split(' '):[]).filter(w=>/^[a-zçğöşʼ]{3,14}$/.test(w))))})();
 const ogAll=(()=>{let A=null;return()=>A||(A=[...ogCur()].filter(w=>!BLOCK.has(w)))})();
 function ogPick(n,o){
+ // Musobaqa bosqiçi: öyin sözlari — tashkilotçi kiritgan matndagi sözlar, ketma-ket (n e'tiborga olinmaydi, matndagi barça sözlar öynaladi)
+ if(typeof CL!=='undefined'&&CL&&CL.sw&&!(o&&o.len))return CL.sw.slice();
  o=o||{};let[a,b]=o.len||ogLen();
  const f=()=>ogAll().filter(w=>w.length>=a&&w.length<=b);
  let p=f();

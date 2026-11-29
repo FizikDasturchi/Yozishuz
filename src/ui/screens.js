@@ -94,13 +94,13 @@ function start(){
  $('#hsv').style.display=CL.test?'none':'';
 
  $('#kbs').hidden=!!CL.test;$('#hint').innerHTML='';   // sinovda klaviatura va qöllar körsatilmaydi
- $('#ex').textContent=CL.test?'« Sinov':CL.og?'« Öyinlar':'« Darslar';
+ $('#ex').textContent=CL.test?'« Sinov':CL.og?'« Öyinlar':CL.cs?'« Musobaqa':'« Darslar';
  $('#txt').className=S.tk?'tk':'';   // öyinda (va yengil rejimda) qöllar çizilmaydi — yengil va silliq işlaydi
  $('#pt').textContent=CL.t;
  if(S.gm){
   S.game=GAMES[s.g](s.kn);$('#pt').textContent=CL.t+' · '+S.game.title;
  }
- $('#sg').innerHTML=CL.og?'':CL.test?'<div class="tbar"><u id="tbf"></u></div>':CL.sc.map((_,j)=>`<i class="${j<dn(CL)?'f':j==CI?'c':''}"></i>`).join('');
+ $('#sg').innerHTML=CL.og||CL.cs?'':CL.test?'<div class="tbar"><u id="tbf"></u></div>':CL.sc.map((_,j)=>`<i class="${j<dn(CL)?'f':j==CI?'c':''}"></i>`).join('');
  paint();
 }
 function paint(){
@@ -169,6 +169,7 @@ function adv(){
 function finish(timeUp){
  if(S.done)return;S.done=true;clearInterval(S.iv);
  if(CL.test){finishTest(timeUp);return}   // Sinov natijasi — tests.js
+ if(CL.cs){finishStage();return}   // Musobaqa/Bellaşuv bosqiçi (öyin) — cloud.js
  const s=CL.sc[CI],isG=s.t=='G',wpm=wpmOf(S,timeUp),acc=accOf(S);
  const okAcc=isG||acc>=PASS,ok=okAcc&&S.i>0&&!S.lost;
  gStop();

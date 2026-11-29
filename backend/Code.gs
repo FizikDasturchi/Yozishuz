@@ -5,8 +5,12 @@ const FOLDER_ID = '';            // bösh qoldirsangiz — "YozishUz" papkasi ö
 const MAIN = ['shamsiddinovmuhammadsodiq','muhammadsodiqshamsiddinov','rajabovdilshodbek','dilshodbekrajabov'];
 const CD = 8000;                 // admin tasdiqlaganidan keyin boşlanişgaça sanoq (ms)
 const H = {Users:['id','ism','fam','key','salt','hash','role','created'],
-  Contests:['id','title','text','fileId','fileName','plan','dur','status','startAt','endAt','by','created','kind','vis','code'],
-  Results:['cid','uid','name','wpm','acc','err','chars','sec','score','at']};
+  Contests:['id','title','text','fileId','fileName','plan','dur','status','startAt','endAt','by','created','kind','vis','code','stages'],
+  Results:['cid','uid','name','wpm','acc','err','chars','sec','score','at','stage']};
+const SCHEMA_V='3';
+// Bosqiçli musobaqa: 2-bosqiç va keyingilarida tanlanadigan öyinlar («Söz zanjiri» matnga tayanmaydi — qöşilmaydi)
+const GAME_IDS=['wtiles','robot','race','rocket','rain','castle','gaps','anagram'];
+const MAX_STAGES=8, MAX_GAME_WORDS=100, MIN_GAME_WORDS=5;
 const PR = PropertiesService.getScriptProperties();
 
 function setup(){
@@ -15,19 +19,25 @@ function setup(){
   const ss = SpreadsheetApp.create('YozishUz-DB'); DriveApp.getFileById(ss.getId()).moveTo(f);
   Object.keys(H).forEach((n,i)=>{const s=i?ss.insertSheet(n):ss.getSheets()[0].setName(n); s.appendRow(H[n]);});
   const files = f.createFolder('fayllar');
-  PR.setProperties({SS:ss.getId(), FILES:files.getId(), SECRET:Utilities.getUuid()+Utilities.getUuid(), SCHEMA:'2'});
+  PR.setProperties({SS:ss.getId(), FILES:files.getId(), SECRET:Utilities.getUuid()+Utilities.getUuid(), SCHEMA:SCHEMA_V});
   return 'Tayyor';
 }
-// Eski jadvalga yangi ustunlar (kind, vis, code) qöşiladi. Avtomatik bir marta işlaydi; qö'lda ham yurgizsa bölada.
+// Eski jadvalga yangi ustunlar qöşiladi: kind, vis, code (2-versiya), stages va Results.stage (3-versiya).
+// Avtomatik bir marta işlaydi; qö'lda ham yurgizsa bölada. Eski natijalarda stage bösh — 1-bosqiç deb hisoblanadi.
 function migrate(){
   const lock=LockService.getScriptLock();lock.waitLock(20000);
   try{
-    if(PR.getProperty('SCHEMA')==='2')return 'Allaqaçon yangilangan';
-    const s=sheet('Contests'),hd=s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0];
-    H.Contests.forEach((k,i)=>{if(hd.indexOf(k)<0)s.getRange(1,i+1).setValue(k);});
-    const n=s.getLastRow()-1,ik=H.Contests.indexOf('kind')+1;
-    if(n>0){const cur=s.getRange(2,ik,n,2).getValues();s.getRange(2,ik,n,2).setValues(cur.map(r=>[r[0]||'contest',r[1]||'public']));}
-    invalidate('Contests');PR.setProperty('SCHEMA','2');return 'Yangilandi';
+    const v=PR.getProperty('SCHEMA');
+    if(v===SCHEMA_V)return 'Allaqaçon yangilangan';
+    ['Contests','Results'].forEach(n=>{
+      const s=sheet(n),hd=s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0];
+      H[n].forEach((k,i)=>{if(hd.indexOf(k)<0)s.getRange(1,i+1).setValue(k);});
+    });
+    if(v!=='2'){   // 1-versiyadan: kind/vis boşliqlari to'ldiriladi
+      const s=sheet('Contests'),n=s.getLastRow()-1,ik=H.Contests.indexOf('kind')+1;
+      if(n>0){const cur=s.getRange(2,ik,n,2).getValues();s.getRange(2,ik,n,2).setValues(cur.map(r=>[r[0]||'contest',r[1]||'public']));}
+    }
+    invalidate('Contests');invalidate('Results');PR.setProperty('SCHEMA',SCHEMA_V);return 'Yangilandi';
   }finally{lock.releaseLock();}
 }
 // Takrorlanmas 6 xonali ID (musobaqa va bellaşuv uçun umumiy)
@@ -70,16 +80,27 @@ function st(c,now){
   return c.status;
 }
 const isOwn=(c,u)=>!!(u&&String(u.id)===String(c.by));
+// Bosqiçlar: 1-bosqiç — c.text (oddiy matn); 2-bosqiçdan boşlab c.stages (JSON): [{g:'öyin id', text:'...'}]
+function stagesOf(c){try{const a=JSON.parse(c.stages||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+// Öyinda ishlatiladigan sözlar (client dagi stageWords bilan bir xil qoida): kichik harf, tutuq ʼ, faqat [a-zçğöşʼ] harflaridan iborat sözlar
+function gwords(t){
+  return String(t||'').toLowerCase().split(/\s+/).map(w=>w.replace(/[’'`´‘ʻ]/g,'ʼ').replace(/^[^a-zçğöşʼ]+|[^a-zçğöşʼ]+$/g,''))
+    .filter(w=>/^[a-zçğöşʼ]{2,20}$/.test(w)&&w[0]!=='ʼ'&&w[w.length-1]!=='ʼ');
+}
+const stageNo=r=>Math.max(1,Math.floor(+r.stage)||1);
 function lite(c,u,now,rs){
+  const SG=stagesOf(c);
   return {id:c.id,title:c.title,by:c.by,owner:isOwn(c,u),kind:c.kind=='battle'?'battle':'contest',vis:c.vis=='private'?'private':'public',code:isOwn(c,u)?String(c.code||''):'',plan:+c.plan,dur:+c.dur,state:st(c,now),startAt:+c.startAt,endAt:+c.endAt,file:!!c.fileName,
-    n:rs.filter(r=>r.cid==c.id).length,mine:!!(u&&rs.some(r=>r.cid==c.id&&r.uid==u.id))};
+    n:new Set(rs.filter(r=>r.cid==c.id).map(r=>r.uid)).size,
+    sn:1+SG.length,sg:SG.map(s=>s.g),
+    mine:!!(u&&new Set(rs.filter(r=>r.cid==c.id&&r.uid==u.id).map(stageNo)).size>=1+SG.length)};   // mine — barça bosqiçlar tugatilgan
 }
 function doPost(e){
   let out,body;READ_CACHE={};
   try{body=JSON.parse(e.postData.contents);}catch(err){return ContentService.createTextOutput(JSON.stringify({ok:false,e:'JSON xato'})).setMimeType(ContentService.MimeType.JSON);}
   const writes=['register','changePass','setRole','deleteUser','create','approve','endNow','del','submit'];
   const lock=LockService.getScriptLock(),useLock=writes.includes(body.a);
-  try{if(PR.getProperty('SCHEMA')!=='2')migrate();if(useLock)lock.waitLock(12000);out=route(body);}catch(err){out={ok:false,e:String(err.message||err)};}
+  try{if(PR.getProperty('SCHEMA')!==SCHEMA_V)migrate();if(useLock)lock.waitLock(12000);out=route(body);}catch(err){out={ok:false,e:String(err.message||err)};}
   finally{if(useLock&&lock.hasLock())lock.releaseLock();}
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -126,10 +147,20 @@ function route(b){
   }
   if(A=='contest'){
     const c=all('Contests').find(x=>x.id==b.id); need(c,'Musobaqa topilmadi');
-    const s=st(c,now),rs=all('Results').filter(r=>r.cid==c.id).sort((a,z)=>z.score-a.score);
+    const s=st(c,now),allR=all('Results'),rs=allR.filter(r=>r.cid==c.id),SG=stagesOf(c),sn=1+SG.length;
+    const show=!!(u&&(!isOwn(c,u)||c.kind=='battle')&&s=='running'&&now>=+c.startAt-3000);   // bellaşuvda tashkilotçi ham öynaydi
+    // Reyting: har bir qatnaşuvçi bir qator; ball — barça bosqiçlar yig'indisi (sc — bosqiçlar bö'yiça ballar, bajarilmagani null)
+    const by={};
+    rs.forEach(r=>{const o=by[r.uid]=by[r.uid]||{name:r.name,sc:Array(sn).fill(null),w:[],a:[]};
+      o.sc[Math.min(sn,stageNo(r))-1]=+r.score;o.w.push(+r.wpm);o.a.push(+r.acc);});
+    const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+    const board=Object.keys(by).map(k=>{const o=by[k];return {name:o.name,wpm:avg(o.w),acc:avg(o.a),score:o.sc.reduce((x,y)=>x+(y||0),0),sc:o.sc,d:o.w.length};})
+      .sort((a,z)=>z.score-a.score||z.d-a.d);
+    const my=u?rs.filter(r=>r.uid==u.id).map(stageNo):[];
     return {ok:true,now,c:{id:c.id,title:c.title,by:c.by,owner:isOwn(c,u),kind:c.kind=='battle'?'battle':'contest',vis:c.vis=='private'?'private':'public',code:isOwn(c,u)?String(c.code||''):'',plan:+c.plan,dur:+c.dur,state:s,startAt:+c.startAt,endAt:+c.endAt,fileName:c.fileName,
-      text:(u&&(!isOwn(c,u)||c.kind=='battle')&&s=='running'&&now>=+c.startAt-3000)?c.text:undefined},   // bellaşuvda tashkilotçi ham öynaydi
-      board:rs.map(r=>({name:r.name,wpm:r.wpm,acc:r.acc,score:r.score})),mine:!!(u&&rs.some(r=>r.uid==u.id))};
+      sn,sg:SG.map(x=>x.g),
+      text:show?c.text:undefined,stages:show?SG:undefined},
+      board,mine:!!(u&&new Set(my).size>=sn),done:u?new Set(my).size:0};   // done — qaysi bosqiçlar tugatilgan (soni)
   }
   if(A=='users'){
     need(isAdm(u));
@@ -157,7 +188,19 @@ function route(b){
     if(b.file&&kind=='contest'){need(b.file.b64.length<7e6,'Fayl 5 MB dan oşmasin');
       const f=DriveApp.getFolderById(PR.getProperty('FILES')).createFile(Utilities.newBlob(Utilities.base64Decode(b.file.b64),b.file.mime,b.file.name));
       fileId=f.getId();fileName=b.file.name;}
-    const nc={id:Utilities.getUuid(),title,text,fileId,fileName,plan:+b.plan,dur:0,status:'waiting',startAt:0,endAt:0,by:u.id,created:now,kind,vis,code:vis=='private'?genCode():''};
+    // Bosqiçlar: 1-bosqiç — yuqoridagi oddiy matn; 2-bosqiçdan boşlab — tanlangan öyin + matn (sözlari öyinda ketma-ket keladi)
+    const sin=Array.isArray(b.stages)?b.stages:[];
+    need(sin.length<=MAX_STAGES-1,'Bosqiçlar soni '+MAX_STAGES+' tadan oşmasin');
+    const SG=sin.map((x,i)=>{
+      const no=(i+2)+'-bosqiç: ',g=String(x&&x.game||''),tx=latinize(String(x&&x.text||'').trim());
+      need(GAME_IDS.indexOf(g)>=0,no+'öyin tanlanmagan');
+      need(tx.length<=3000,no+'matn 3000 belgidan oşmasin');
+      const nw=gwords(tx).length;
+      need(nw>=MIN_GAME_WORDS,no+'matnda kamida '+MIN_GAME_WORDS+' ta yaroqli söz kerak (hozir '+nw+')');
+      need(nw<=MAX_GAME_WORDS,no+'matn '+MAX_GAME_WORDS+' ta sözdan oşmasin (hozir '+nw+')');
+      return {g,text:tx};
+    });
+    const nc={id:Utilities.getUuid(),title,text,fileId,fileName,plan:+b.plan,dur:0,status:'waiting',startAt:0,endAt:0,by:u.id,created:now,kind,vis,code:vis=='private'?genCode():'',stages:SG.length?JSON.stringify(SG):''};
     put('Contests',nc);
     return {ok:true,c:lite(nc,u,now,[])};
   }
@@ -183,14 +226,22 @@ function route(b){
   if(A=='submit'){
     need(u,'Avval röyhatdan öting'); const c=all('Contests').find(x=>x.id==b.id); need(c,'Topilmadi'); need(c.kind=='battle'||u.id!=c.by,'Musobaqa tashkilotchisi ushbu musobaqada qatnasha olmaydi'); st(c,now);
     need(c.status=='running'&&now>=+c.startAt,'Musobaqa vaqti öçgan');
-    need(!all('Results').some(r=>r.cid==c.id&&r.uid==u.id),'Natija allaqaçon saqlangan');
-    const n=Math.max(0,Math.min(+b.n||0,c.text.length)),acc=Math.max(0,Math.min(100,+b.acc||0));
-    const sec=Math.min(+b.sec||0,(now-+c.startAt)/1000+2);
-    const wpm=b.tu?Math.round(n/5/(Math.max(1,sec)/60)):(sec>=1?Math.round(Math.max(0,n-1)/5/(sec/60)):0);
+    const SG=stagesOf(c),sn=1+SG.length,k=Math.floor(+b.stage||1);
+    need(k>=1&&k<=sn,'Bosqiç notöğri');
+    const mine=all('Results').filter(r=>r.cid==c.id&&r.uid==u.id),has=i=>mine.some(r=>stageNo(r)===i);
+    need(!has(k),'Natija allaqaçon saqlangan');
+    need(k==1||has(k-1),'Avval oldingi bosqiçni tugating');
+    const txt=k==1?String(c.text):String(SG[k-2].text||''),game=k>1;
+    const n=Math.max(0,Math.min(+b.n||0,txt.length)),acc=Math.max(0,Math.min(100,+b.acc||0));
+    const spent=mine.reduce((x,r)=>x+(+r.sec||0),0);   // oldingi bosqiçlarga ketgan vaqt: jami vaqt boşlanişdan ötgan vaqtdan oşmaydi
+    const sec=Math.max(0,Math.min(+b.sec||0,(now-+c.startAt)/1000+2+k-spent));
+    // Öyin bosqiçida yutqazgan qatnaşuvçining balli bajargan ulüşiga (pr: 0..1) köpaytiriladi; yutgan bölsa — to'liq
+    const pr=game&&b.lost?Math.max(0,Math.min(1,+b.pr||0)):1;
+    const wpm=(b.tu&&!game)?Math.round(n/5/(Math.max(1,sec)/60)):(sec>=1?Math.round(Math.max(0,n-1)/5/(sec/60)):0);
     need(wpm<=250,'Natija shubhali');
-    const score=Math.round(wpm*acc);
-    put('Results',{cid:c.id,uid:u.id,name:u.fam+' '+u.ism,wpm,acc,err:+b.err||0,chars:n,sec:Math.round(sec),score,at:now});
-    return {ok:true,wpm,acc,score};
+    const score=Math.round(wpm*acc*pr);
+    put('Results',{cid:c.id,uid:u.id,name:u.fam+' '+u.ism,wpm,acc,err:+b.err||0,chars:n,sec:Math.round(sec),score,at:now,stage:k});
+    return {ok:true,wpm,acc,score,pr,stage:k,sn,total:mine.reduce((x,r)=>x+(+r.score||0),0)+score};
   }
   throw new Error('Nomaʼlum amal');
 }
