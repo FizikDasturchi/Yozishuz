@@ -132,6 +132,9 @@ const jids=()=>{try{return JSON.parse(localStorage.getItem(jKey())||'[]')}catch(
 const jadd=id=>{try{const a=jids().filter(x=>x!==id);a.unshift(id);localStorage.setItem(jKey(),JSON.stringify(a.slice(0,30)))}catch(e){}};
 const cFind=id=>(CQ.list||[]).find(x=>x.id===id);
 const setH=(sel,h)=>{const e=$(sel);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
+// Yangi musobaqa / bellaşuv formasi: har biri öz bölimining sarlavhasi tagida (#cfm — Musobaqa, #cfb — Bellaşuv)
+const cfOpen=()=>['#cfm','#cfb'].some(q=>{const e=$(q);return !!(e&&e.innerHTML)});
+const cfForm=k=>{const e=$(k=='battle'?'#cfb':'#cfm');return !!(e&&e.querySelector('#nTitle'))};
 function contStop(){VT++;clearTimeout(POLL);clearTimeout(LP);if(DV){clearInterval(DV.iv);clearTimeout(DV.goT);DV=null}CUR=null}
 function contRefreshUI(){if(curV!=='cont'||$('#cont').hidden)return;if(DV)DV.draw();else if($('#clist'))drawList()}
 function contPrefetch(){if(CQ.list)return;api('contests',{ids:jids()}).then(j=>{if(!CQ.list){CQ={list:j.list,u:U?U.id:''};cSave()}}).catch(()=>{})}
@@ -147,8 +150,8 @@ function drawList(){
  if(!$('#ctabs'))return;
  const L=CQ.list||[],up=L.filter(c=>c.state!='ended'),past=L.filter(c=>c.state=='ended').reverse(),sel=CT=='up'?up:past;
  setH('#ctabs',`<button class="${CT=='up'?'pri':''}" data-a="t1">Kelgusi (${up.length})</button> <button class="${CT=='past'?'pri':''}" data-a="t2">Ötgan (${past.length})</button>`);
- setH('#cbm',isAdm()?'<button data-a="new">＋ Yangi musobaqa</button>':'');
- setH('#cbb','<button data-a="newb">＋ Bellaşuv qöşiş</button>');
+ setH('#cbm',isAdm()?(cfForm('contest')?'<button class="can" data-a="new">✕ Bekor qiliş</button>':'<button data-a="new">＋ Yangi musobaqa</button>'):'');
+ setH('#cbb',cfForm('battle')?'<button class="can" data-a="newb">✕ Bekor qiliş</button>':'<button data-a="newb">＋ Bellaşuv qöşiş</button>');
  const emp='<p class="mut">Hozircha yöq</p>';
  setH('#clist',sel.filter(c=>c.kind!='battle').map(rowHtml).join('')||emp);
  setH('#blist',sel.filter(c=>c.kind=='battle').map(rowHtml).join('')||emp);
@@ -156,11 +159,11 @@ function drawList(){
 function contView(){
  contStop();show('cont');
  const el=$('#cont');el.onclick=contClick;
- el.innerHTML=`<section class="card"><h2>Musobaqa va Bellaşuv</h2><p class="mut" style="margin:0">Ikkalasi ham bir xil matnni yozişdan iborat, farqi — kim tuzadi va kim qatnaşadi.</p><p id="ctabs"></p></section><div id="cf"></div>
- <section class="card pm mq"><div class="ph"><span class="pi"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><div><h2>Musobaqa</h2><p>Rasmiy tanlov: uni admin tuzadi, tashkilotçi özi qatnaşmaydi. Hamma qatnaşa oladi.</p></div><span class="pc" id="cbm"></span></div>
+ el.innerHTML=`<section class="card"><h2>Musobaqa va Bellaşuv</h2><p class="mut" style="margin:0">Ikkalasi ham bir xil matnni yozişdan iborat, farqi — kim tuzadi va kim qatnaşadi.</p><p id="ctabs"></p></section>
+ <section class="card pm mq"><div class="ph"><span class="pi"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><div><h2>Musobaqa</h2><p>Rasmiy tanlov: uni admin tuzadi, tashkilotçi özi qatnaşmaydi. Hamma qatnaşa oladi.</p></div><span class="pc" id="cbm"></span></div><div id="cfm" data-cf></div>
  <div class="jb"><b>Maxfiy musobaqaga kiriş</b><input id="jc" data-raw inputmode="numeric" maxlength="6" placeholder="6 xonali ID"><button class="pri" data-a="jc">Kiriş</button><span class="mut e" id="jce"></span></div>
  <div id="clist"></div></section>
- <section class="card pm bl"><div class="ph"><span class="pi"><svg viewBox="0 0 24 24"><path d="M5 4l9 9M4 5l1-1M19 4l-9 9M20 5l-1-1M12 15l-3 3M12 15l3 3M7 17l-3 3M17 17l3 3"/></svg></span><div><h2>Bellaşuv</h2><p>Do'stlar bilan bellaşuv: uni har kim tuzadi, tuzuvçi özi ham öynaydi.</p></div><span class="pc" id="cbb"></span></div>
+ <section class="card pm bl"><div class="ph"><span class="pi"><svg viewBox="0 0 24 24"><path d="M5 4l9 9M4 5l1-1M19 4l-9 9M20 5l-1-1M12 15l-3 3M12 15l3 3M7 17l-3 3M17 17l3 3"/></svg></span><div><h2>Bellaşuv</h2><p>Do'stlar bilan bellaşuv: uni har kim tuzadi, tuzuvçi özi ham öynaydi.</p></div><span class="pc" id="cbb"></span></div><div id="cfb" data-cf></div>
  <div class="jb"><b>Maxfiy bellaşuvga kiriş</b><input id="jb" data-raw inputmode="numeric" maxlength="6" placeholder="6 xonali ID"><button class="pri" data-a="jb">Kiriş</button><span class="mut e" id="jbe"></span></div>
  <div id="blist"></div></section>`;
  [['jc','contest'],['jb','battle']].forEach(([i,k])=>{const f=$('#'+i);f.oninput=()=>{f.value=f.value.replace(/\D/g,'').slice(0,6)};f.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();joinByCode(k)}}});
@@ -183,7 +186,7 @@ function listLoop(){
 }
 // Qatnaşuvçi ro'yxatda tursa va musobaqa boşlansa — özi ochiladi
 function autoJoin(){
- if(!U||curV!=='cont'||DV||($('#cf')&&$('#cf').innerHTML))return;
+ if(!U||curV!=='cont'||DV||cfOpen())return;
  const c=(CQ.list||[]).find(c=>c.state=='running'&&plays(c)&&!c.mine&&!MINE[c.id]&&!JOINED[c.id]&&c.startAt-now()>-6000);
  if(c)contOpen(c.id);
 }
@@ -197,7 +200,7 @@ function contClick(e){
  else if(a=='jc')joinByCode('contest');
  else if(a=='jb')joinByCode('battle');
  else if(a=='cpy'){try{navigator.clipboard.writeText(b.dataset.v);b.textContent='✔ Nusxalandi'}catch(x){}}
- else if(a=='cfx')$('#cf').innerHTML='';
+ else if(a=='cfx'){const w=b.closest('[data-cf]');if(w)w.innerHTML='';drawList()}
  else if(a=='open')contOpen(id);
  else if(a=='ap')approveContest(id);
  else if(a=='del')delContest(id);
@@ -243,13 +246,16 @@ async function joinByCode(kind){
 function newContest(kind){
  kind=kind=='battle'?'battle':'contest';
  if(kind=='contest'&&!isAdm())return;
- const f=$('#cf');if(f.innerHTML&&f.dataset.k===kind&&$('#nTitle')){f.innerHTML='';return}
+ const f=$(kind=='battle'?'#cfb':'#cfm'),g=$(kind=='battle'?'#cfm':'#cfb');
+ if(!f)return;
+ if(f.querySelector('#nTitle')){f.innerHTML='';drawList();return}   // ikkinçi bosiş — bekor qiliş
+ if(g)g.innerHTML='';   // boşqa bölimning formasi yopiladi (maydon id lari çaqişmasin)
  f.dataset.k=kind;
  const d=new Date(Date.now()+36e5);d.setMinutes(0);const bt=kind=='battle';
- f.innerHTML=`<div class="card" style="background:#f1faff;margin:10px 0"><h3 style="margin-top:0">${bt?'⚔ Yangi bellaşuv':'Yangi musobaqa'}</h3><label for="nTitle"><b>${bt?'Bellaşuv':'Musobaqa'} nomi (majburiy)</b></label><input id="nTitle" data-uz placeholder="${bt?'Bellaşuv':'Musobaqa'} nomi" style="width:100%">
+ f.innerHTML=`<div class="card" style="margin:12px 0"><h3 style="margin-top:0">${bt?'⚔ Yangi bellaşuv':'Yangi musobaqa'}</h3><label for="nTitle"><b>${bt?'Bellaşuv':'Musobaqa'} nomi (majburiy)</b></label><input id="nTitle" data-uz placeholder="${bt?'Bellaşuv':'Musobaqa'} nomi" style="width:100%">
  ${bt?'<p class="mut">Bellaşuv maxfiy bölib, saqlaganingizdan söng unga ID beriladi. ID ni qatnaşuvçilarga yuboring — ular «Maxfiy Bellaşuvga kiriş» joyiga yozadi. Tasdiqlaganingizdan söng siz ham öynaysiz.</p>':`<p><b>Turi:</b> <label style="margin-right:12px"><input type="radio" name="nv" value="public" checked style="display:inline;width:auto;margin:0 4px 0 0">🌐 Ommaviy</label><label><input type="radio" name="nv" value="private" style="display:inline;width:auto;margin:0 4px 0 0">🔒 Maxfiy</label></p><p class="mut" id="nvh">Ommaviy: hamma körib, kirib öynay oladi.</p>`}
  <p>Boşlanişi: <input type="datetime-local" id="np" value="${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:00"></p>${picker('n')}<button class="pri" id="ns">Saqlaş</button> <span class="mut" id="ne"></span></div>`;
- bindPicker('n');
+ bindPicker('n');drawList();
  if(!bt)f.querySelectorAll('input[name=nv]').forEach(r=>r.onchange=()=>{$('#nvh').textContent=r.value=='private'&&r.checked?'Maxfiy: saytda körinmaydi. Saqlaganingizdan söng ID beriladi — faqat ID bilan kirgan qatnaşuvçilar öynay oladi.':'Ommaviy: hamma körib, kirib öynay oladi.'});
  $('#ns').onclick=async()=>{const fl=$('#nf').files[0],b=$('#ns');let file;
   try{const title=clean($('#nTitle').value),text=pickText('n');
@@ -264,8 +270,9 @@ function newContest(kind){
    else{const r=await api('contests',{ids:jids()});CQ.list=r.list}
    CQV++;cSave();drawList();
    if(j.c&&j.c.code){   // maxfiy: ID körsatiladi
-    f.innerHTML=`<div class="card" style="background:#f1faff;margin:10px 0;text-align:center"><p class="mut" style="margin:0">✅ ${bt?'Bellaşuv':'Maxfiy musobaqa'} saqlandi. ID si:</p><p style="font-size:40px;font-weight:800;letter-spacing:6px;margin:6px 0">${esc(j.c.code)}</p><p class="mut">Şu ID ni qatnaşuvçilarga yuboring. Ular Musobaqa bölimida yuqoridagi «${bt?'Maxfiy Bellaşuvga kiriş':'Maxfiy Musobaqaga kiriş'}» joyiga yozadi.</p><p><button data-a="cpy" data-v="${esc(j.c.code)}">📋 ID ni nusxalaş</button> <button data-a="cfx">Yopiş</button></p></div>`}
-   else f.innerHTML=''}
+    f.innerHTML=`<div class="card" style="margin:12px 0;text-align:center"><p class="mut" style="margin:0">✅ ${bt?'Bellaşuv':'Maxfiy musobaqa'} saqlandi. ID si:</p><p style="font-size:40px;font-weight:800;letter-spacing:6px;margin:6px 0">${esc(j.c.code)}</p><p class="mut">Şu ID ni qatnaşuvçilarga yuboring. Ular Musobaqa bölimida yuqoridagi «${bt?'Maxfiy Bellaşuvga kiriş':'Maxfiy Musobaqaga kiriş'}» joyiga yozadi.</p><p><button data-a="cpy" data-v="${esc(j.c.code)}">📋 ID ni nusxalaş</button> <button data-a="cfx">Yopiş</button></p></div>`}
+   else f.innerHTML='';
+   drawList()}
   catch(x){$('#ne').textContent=x.message;b.disabled=false}};
 }
 

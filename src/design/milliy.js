@@ -141,6 +141,9 @@ html,body{max-width:100%;overflow-x:clip}
  #mh p{font-size:17px;color:var(--mut);text-shadow:none}
  #mh .hero{margin-top:14px}
 }
+
+/* Forma açiq bölganda sarlavhadagi tugma "Bekor qiliş" bölib qoladi */
+.ph .pc button.can{background:#fffdf6;border-color:#a8322d;color:#7a1f1a}
 `;
 const s=document.createElement('style');s.id='milliy';s.textContent=css;document.head.appendChild(s);
 ['sl','sr'].forEach(i=>{const d=document.createElement('div');d.id=i;d.setAttribute('aria-hidden','true');document.addEventListener('DOMContentLoaded',()=>document.body.prepend(d))});
