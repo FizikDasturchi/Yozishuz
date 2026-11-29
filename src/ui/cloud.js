@@ -138,26 +138,33 @@ function contPrefetch(){if(CQ.list)return;api('contests',{ids:jids()}).then(j=>{
 
 const rowHtml=c=>{
  const o=own(c),bt=c.kind=='battle',lab={waiting:bt?'Tashkilotçi tasdiqini kutmoqda':'Admin tasdiqini kutmoqda',running:'🔴 Boşlandi',ended:'Tugagan'}[c.state],
-  tag=bt?'⚔ Bellaşuv · ':c.vis=='private'?'🔒 Maxfiy · ':'',idt=o&&c.code?` · ID: <b>${esc(c.code)}</b>`:'';
+  tag=`<span class="cb ${bt?'bl':''}">${bt?'Bellaşuv':'Musobaqa'}</span>`+(c.vis=='private'?'Maxfiy · ':''),idt=o&&c.code?` · ID: <b>${esc(c.code)}</b>`:'';
  const main=o&&c.state=='waiting'?`<button class="pri" data-a="ap" data-id="${c.id}">✅ Tasdiqlaş</button>`:`<button class="pri" data-a="open" data-id="${c.id}">Ochiş</button>`;
  const del=canManage(c)?` <button data-a="del" data-id="${c.id}" title="Öçiriş">${DELC===c.id?'Aniqmi?':'🗑'}</button>`:'';
- return `<div class="tc" style="flex-direction:row;justify-content:space-between;margin:8px 0"><span><b>${esc(c.title)}</b><br><span class="mut">${tag}${dt(c.plan)} · ${lab} · ${c.n} natija${idt}${o?' · Siz tashkilotçisiz':''}</span></span><span>${main}${del}</span></div>`;
+ return `<div class="tc cr ${bt?'bl':''}" style="flex-direction:row;justify-content:space-between;margin:8px 0"><span><b>${esc(c.title)}</b><br><span class="mut">${tag}${dt(c.plan)} · ${lab} · ${c.n} natija${idt}${o?' · Siz tashkilotçisiz':''}</span></span><span>${main}${del}</span></div>`;
 };
 function drawList(){
  if(!$('#ctabs'))return;
  const L=CQ.list||[],up=L.filter(c=>c.state!='ended'),past=L.filter(c=>c.state=='ended').reverse(),sel=CT=='up'?up:past;
- setH('#ctabs',`<button class="${CT=='up'?'pri':''}" data-a="t1">Kelgusi (${up.length})</button> <button class="${CT=='past'?'pri':''}" data-a="t2">Ötgan (${past.length})</button> ${isAdm()?'<button data-a="new">＋ Yangi musobaqa</button>':''} <button data-a="newb">⚔ Bellaşuv qöşiş</button>`);
- setH('#clist',sel.map(rowHtml).join('')||'<p class="mut">Hozircha yöq</p>');
+ setH('#ctabs',`<button class="${CT=='up'?'pri':''}" data-a="t1">Kelgusi (${up.length})</button> <button class="${CT=='past'?'pri':''}" data-a="t2">Ötgan (${past.length})</button>`);
+ setH('#cbm',isAdm()?'<button data-a="new">＋ Yangi musobaqa</button>':'');
+ setH('#cbb','<button data-a="newb">＋ Bellaşuv qöşiş</button>');
+ const emp='<p class="mut">Hozircha yöq</p>';
+ setH('#clist',sel.filter(c=>c.kind!='battle').map(rowHtml).join('')||emp);
+ setH('#blist',sel.filter(c=>c.kind=='battle').map(rowHtml).join('')||emp);
 }
 function contView(){
  contStop();show('cont');
  const el=$('#cont');el.onclick=contClick;
- el.innerHTML=`<section class="card"><h2>Musobaqa</h2>
- <div class="tc" style="align-items:stretch;text-align:left;margin:8px 0"><b style="font-size:18px">🔒 Maxfiy Musobaqaga kiriş</b><span style="display:flex;gap:8px;align-items:center"><input id="jc" data-raw inputmode="numeric" maxlength="6" placeholder="Musobaqa ID si (6 xonali son)" style="margin:0;flex:1"><button class="pri" data-a="jc" style="width:auto;padding:8px 18px;font-size:16px">Kiriş</button></span><span class="mut" id="jce"></span></div>
- <div class="tc" style="align-items:stretch;text-align:left;margin:8px 0"><b style="font-size:18px">⚔ Maxfiy Bellaşuvga kiriş</b><span style="display:flex;gap:8px;align-items:center"><input id="jb" data-raw inputmode="numeric" maxlength="6" placeholder="Bellaşuv ID si (6 xonali son)" style="margin:0;flex:1"><button class="pri" data-a="jb" style="width:auto;padding:8px 18px;font-size:16px">Kiriş</button></span><span class="mut" id="jbe"></span></div>
- <p id="ctabs"></p><div id="cf"></div><div id="clist"></div></section>`;
+ el.innerHTML=`<section class="card"><h2>Musobaqa va Bellaşuv</h2><p class="mut" style="margin:0">Ikkalasi ham bir xil matnni yozişdan iborat, farqi — kim tuzadi va kim qatnaşadi.</p><p id="ctabs"></p></section><div id="cf"></div>
+ <section class="card pm mq"><div class="ph"><span class="pi"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></span><div><h2>Musobaqa</h2><p>Rasmiy tanlov: uni admin tuzadi, tashkilotçi özi qatnaşmaydi. Hamma qatnaşa oladi.</p></div><span class="pc" id="cbm"></span></div>
+ <div class="jb"><b>Maxfiy musobaqaga kiriş</b><input id="jc" data-raw inputmode="numeric" maxlength="6" placeholder="6 xonali ID"><button class="pri" data-a="jc">Kiriş</button><span class="mut e" id="jce"></span></div>
+ <div id="clist"></div></section>
+ <section class="card pm bl"><div class="ph"><span class="pi"><svg viewBox="0 0 24 24"><path d="M5 4l9 9M4 5l1-1M19 4l-9 9M20 5l-1-1M12 15l-3 3M12 15l3 3M7 17l-3 3M17 17l3 3"/></svg></span><div><h2>Bellaşuv</h2><p>Do'stlar bilan bellaşuv: uni har kim tuzadi, tuzuvçi özi ham öynaydi.</p></div><span class="pc" id="cbb"></span></div>
+ <div class="jb"><b>Maxfiy bellaşuvga kiriş</b><input id="jb" data-raw inputmode="numeric" maxlength="6" placeholder="6 xonali ID"><button class="pri" data-a="jb">Kiriş</button><span class="mut e" id="jbe"></span></div>
+ <div id="blist"></div></section>`;
  [['jc','contest'],['jb','battle']].forEach(([i,k])=>{const f=$('#'+i);f.oninput=()=>{f.value=f.value.replace(/\D/g,'').slice(0,6)};f.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();joinByCode(k)}}});
- if(CQ.list)drawList();else $('#clist').innerHTML='<p class="mut">Yuklanmoqda…</p>';
+ if(CQ.list)drawList();else $('#clist').innerHTML=$('#blist').innerHTML='<p class="mut">Yuklanmoqda…</p>';
  listLoop();
 }
 function listLoop(){
