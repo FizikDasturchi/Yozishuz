@@ -70,7 +70,8 @@ function handsSet(tg){
  if(tg===' '){HT.rt=[SPACEC[0]+.1,SPACEC[1]+.1];HA.act='rt'}
  else if(fo){
   HA.act=fo[0];const c=KEYC[code];HT[fo[0]]=[c[0],c[1]+.22];
-  if(tg!==lo){HA.sft=fo[0][0]=='l'?'rp':'lp';const s=SHIFTC[HA.sft[0]];HT[HA.sft]=[s[0],s[1]+.22]}
+  if(CTRLK[lo]){HA.sft=fo[0][0]=='l'?'rp':'lp';const s=CTRLC[HA.sft[0]];HT[HA.sft]=[s[0],s[1]+.22]}   // ö, ğ: kiçik barmoq Ctrl da
+  else if(tg!==lo){HA.sft=fo[0][0]=='l'?'rp':'lp';const s=SHIFTC[HA.sft[0]];HT[HA.sft]=[s[0],s[1]+.22]}
  }
  for(const id in FD){const f=FD[id];
   f.g.classList.toggle('on',id==HA.act);f.g.classList.toggle('on2',id==HA.sft);f.o.classList.toggle('on',id==HA.act||id==HA.sft)}

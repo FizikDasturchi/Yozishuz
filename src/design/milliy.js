@@ -1,6 +1,6 @@
-/* milliy.js — yengil milliy dizayn qatlami (design.js dan KEYIN yuklanadi).
-   v5: naqş faqat ikki joyda qoldi — yuqori panelning ingichka tasmasi va bosh sahifadagi Registon surati.
-   Qolgan hamma joy — tinç ganç fon, tekis ranglar, ingichka oltin çiziq. */
+/* milliy.js — meʼyoridagi milliy dizayn qatlami (design.js dan KEYIN yuklanadi).
+   v6: naqş bor, lekin ölçovda: fon juda xira, tasmalar ingichka, sarlavhalar naqşi tinç ranglar ostida.
+   Maşq maydoni (matn, klaviatura, öyin) ataylab tinç — diqqat yozişga qaratiladi. */
 (function () {
 const A='assets/milliy/', T=n=>`url(${A}t-${n}.webp)`;
 const css=`
@@ -8,14 +8,20 @@ const css=`
  --lapis:#1f4aa8;--lapisd:#143378;--feruza:#1b8a90;--oltin:#d9a83a;--xina:#a8322d;--ganch:#f8f3e6;--ganchd:#efe6cf;
  --serif:"Marcellus","Cormorant Garamond",Georgia,serif;--sans:"Source Sans 3","Segoe UI",system-ui,sans-serif}
 html{background:var(--ganch)}
-body{font-family:var(--sans);background:var(--ganch);position:relative}
+body{font-family:var(--sans);background:linear-gradient(rgba(248,243,230,.9),rgba(248,243,230,.9)),${T('rang')} 0 0/260px;position:relative}
 h2,h3,.logo,summary,.uh,.tg h3,.ph h2,#mh h1{font-family:var(--serif);font-weight:400}
 h2{font-size:26px}
 main{position:relative;z-index:1;padding-top:26px}
 
+/* Yon naqş tasmalari (faqat keng ekranda, ingichka va xira) */
+#sl,#sr{display:none;position:fixed;top:0;bottom:0;width:min(84px,calc((100vw - 1040px)/2));z-index:0;pointer-events:none;background:linear-gradient(rgba(248,243,230,.55),rgba(248,243,230,.55)),${T('lapis')} 0 0/170px}
+#sl{left:0;border-right:3px solid var(--oltin)}#sr{right:0;border-left:3px solid var(--oltin);background:linear-gradient(rgba(248,243,230,.6),rgba(248,243,230,.6)),${T('feruza')} 0 0/170px}
+@media(min-width:1240px){#sl,#sr{display:block}}
+
 /* Yuqori panel: tekis, tepada faqat ingichka naqş tasmasi */
-#hd{position:relative;background:#fffdf7;color:var(--ink);box-shadow:none;border:0;border-bottom:1px solid var(--bd);padding-top:8px;z-index:3}
-#hd::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:${T('lapis')} 0 30%/90px;border-bottom:2px solid var(--oltin)}
+#hd{position:relative;background:#fffdf7;color:var(--ink);box-shadow:none;border:0;border-bottom:1px solid var(--bd);padding-top:14px;z-index:3}
+#hd::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:${T('lapis')} 0 30%/100px;border-bottom:2px solid var(--oltin)}
+#hd::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:6px;background:${T('feruza')} 0 40%/90px;border-top:2px solid var(--oltin)}
 #hd .in{padding-top:10px;padding-bottom:12px}
 .logo{font-size:34px;color:var(--lapisd)}.logo span{color:#b07f10}
 #hd small{color:var(--mut)}
@@ -33,13 +39,16 @@ button:hover:not(:disabled){border-color:var(--lapis)}button:focus-visible{outli
 button.pri{background:var(--oltin);border-color:#b98a22;color:#1c1608;box-shadow:none;font-weight:800}
 button.pri:hover:not(:disabled){background:#e2b44a}
 .card{position:relative;padding:20px;background:var(--card);border-radius:12px;border:1px solid var(--bd);box-shadow:0 2px 10px rgba(60,40,10,.05)}
-.pm{padding-top:0}
+section.card{padding-top:30px;--pat:${T('lapis')}}
+section.card::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:9px;border-radius:12px 12px 0 0;background:var(--pat) 0 30%/80px;border-bottom:2px solid var(--oltin)}
+section.card:nth-of-type(even){--pat:${T('feruza')}}
+.pm,section.card.pm{padding-top:0}.pm::before,.hero::before{display:none}section.card.hero{padding-top:18px}
 details{background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:none}summary{color:var(--lapisd);font-size:19px}
 textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px solid var(--bd)!important;border-radius:8px!important;background:#fffdf7}
 
 /* Bosh sahifa: Registon surati */
 #mh{margin:6px 0 20px;text-align:center}
-#mh figure{margin:0 0 16px;border:0;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(40,25,5,.16)}
+#mh figure{margin:0 0 16px;border:2px solid var(--oltin);outline:4px solid var(--ganch);border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(40,25,5,.16)}
 #mh img{display:block;width:100%;height:auto}
 #mh h1{font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:0 0 6px;color:var(--lapisd)}
 #mh p{margin:0;font-size:18px;color:var(--mut)}
@@ -49,9 +58,18 @@ textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px sol
 
 /* Darslar: har bölim — o'z rangi, tekis */
 .uh{border-radius:8px;border-left:6px solid var(--oltin);padding:6px 18px;font-size:21px;color:#fff;text-shadow:none}
-.u0{background:#2a4f9e}.u1{background:#1b7e84}.u2{background:#9a3a33}.u3{background:#6a4a9c}.u4{background:#8a6a1c}
-.tg{border-radius:12px;box-shadow:none;border:0;text-shadow:none}
-.tg.u0{background:#2a4f9e}.tg.u1{background:#1b7e84}.tg.u2{background:#9a3a33}.tg.u3{background:#6a4a9c}.tg.u4{background:#8a6a1c}
+.uh{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.u0{background:linear-gradient(rgba(20,51,120,.74),rgba(20,51,120,.74)),${T('lapis')} 0 0/150px}
+.u1{background:linear-gradient(rgba(10,90,96,.74),rgba(10,90,96,.74)),${T('feruza')} 0 0/150px}
+.u2{background:linear-gradient(rgba(120,24,22,.72),rgba(120,24,22,.72)),${T('ikat')} 0 0/150px}
+.u3{background:linear-gradient(rgba(60,30,110,.72),rgba(60,30,110,.72)),${T('binafsha')} 0 0/150px}
+.u4{background:linear-gradient(rgba(70,50,5,.74),rgba(70,50,5,.74)),${T('rang')} 0 0/150px}
+.tg{border-radius:12px;box-shadow:none;border:1.5px solid var(--oltin);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.tg.u0{background:linear-gradient(rgba(20,51,120,.76),rgba(20,51,120,.76)),${T('lapis')} 0 0/190px}
+.tg.u1{background:linear-gradient(rgba(10,90,96,.76),rgba(10,90,96,.76)),${T('feruza')} 0 0/190px}
+.tg.u2{background:linear-gradient(rgba(120,24,22,.74),rgba(120,24,22,.74)),${T('ikat')} 0 0/190px}
+.tg.u3{background:linear-gradient(rgba(60,30,110,.74),rgba(60,30,110,.74)),${T('binafsha')} 0 0/190px}
+.tg.u4{background:linear-gradient(rgba(70,50,5,.76),rgba(70,50,5,.76)),${T('rang')} 0 0/190px}
 .tg h3{color:#fff;font-size:24px}
 .tg.u0,.tg.u1,.tg.u2,.tg.u3,.tg.u4{color:#fff}.tg .tc{text-shadow:none}
 .ls{border-radius:8px;border:1px solid var(--bd);background:var(--card)}
@@ -71,13 +89,13 @@ textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px sol
 #lv span{box-shadow:none;border:1px solid var(--bd);color:var(--lapis);border-radius:6px}
 
 /* Musobaqa / Bellaşuv: tekis sarlavha */
-.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 -20px 14px;padding:16px 20px;border-radius:11px 11px 0 0;color:#fff;border-bottom:0;text-shadow:none}
+.ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 -20px 14px;padding:16px 20px;border-radius:11px 11px 0 0;color:#fff;border-bottom:2px solid var(--oltin);text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .ph h2{margin:0;color:#fff;font-size:28px}.ph p{margin:2px 0 0;font-size:15.5px;color:#fff6dc;max-width:520px}
 .ph .pi{width:50px;height:50px;flex:none;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}
 .ph .pi svg{width:28px;height:28px;fill:none;stroke:#f6dc8e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ph .pc{margin-left:auto;text-shadow:none}.ph .pc button{background:var(--oltin);border-color:#b98a22;color:#1c1608;font-weight:800}
-.pm.mq .ph{background:#1d3f8a}
-.pm.bl .ph{background:#8c2f29}
+.pm.mq .ph{background:linear-gradient(rgba(14,38,100,.76),rgba(14,38,100,.76)),${T('lapis')} 0 0/200px}
+.pm.bl .ph{background:linear-gradient(rgba(100,18,16,.74),rgba(100,18,16,.74)),${T('ikat')} 0 0/200px}
 .jb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f6efd9;border-radius:8px;padding:10px 12px;margin:8px 0}
 .jb b{font-family:var(--serif);font-weight:400;font-size:18px;flex:1 1 180px}.jb input{flex:1 1 170px;margin:0!important}.jb .e{flex-basis:100%}
 .tc.cr{border-left:6px solid var(--lapis)}.tc.cr.bl{border-left-color:var(--xina)}
@@ -85,7 +103,8 @@ textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px sol
 #ctabs{margin:10px 0 0}
 
 /* Pastki panel: tekis va tinç */
-#ft{position:relative;background:#f3ebd4;color:var(--ink);border-top:1px solid var(--bd);box-shadow:none;margin-top:40px;z-index:1}
+#ft{position:relative;background:linear-gradient(rgba(248,243,230,.82),rgba(243,235,212,.86)),${T('gumbaz')} 0 0/260px;color:var(--ink);border-top:2px solid var(--oltin);box-shadow:none;margin-top:40px;z-index:1}
+#ft::before{content:"";position:absolute;left:0;right:0;top:-10px;height:8px;background:${T('ikat')} 0 40%/90px;border-bottom:2px solid var(--oltin)}
 #ft h3{color:var(--lapisd);font-size:24px}
 .pp,.club-credit{background:#fffdf7;border:1px solid var(--bd);border-radius:10px}
 
@@ -125,8 +144,12 @@ html,body{max-width:100%;overflow-x:clip}
  #mh .hero{margin-top:14px}
 }
 
+/* Klaviaturadagi Ctrl tugmalari (ö, ğ uçun) */
+.k.ct{font-size:clamp(10px,1.8vw,15px);text-transform:none}
+
 /* Forma açiq bölganda sarlavhadagi tugma "Bekor qiliş" bölib qoladi */
 .ph .pc button.can{background:#fffdf7;border-color:#a8322d;color:#7a1f1a}
 `;
 const s=document.createElement('style');s.id='milliy';s.textContent=css;document.head.appendChild(s);
+['sl','sr'].forEach(i=>{const d=document.createElement('div');d.id=i;d.setAttribute('aria-hidden','true');document.addEventListener('DOMContentLoaded',()=>document.body.prepend(d))});
 })();
