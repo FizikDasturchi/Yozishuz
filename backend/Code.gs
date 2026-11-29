@@ -8,8 +8,8 @@ const H = {Users:['id','ism','fam','key','salt','hash','role','created'],
   Contests:['id','title','text','fileId','fileName','plan','dur','status','startAt','endAt','by','created','kind','vis','code','stages'],
   Results:['cid','uid','name','wpm','acc','err','chars','sec','score','at','stage']};
 const SCHEMA_V='3';
-// Bosqiçli musobaqa: 2-bosqiç va keyingilarida tanlanadigan öyinlar («Söz zanjiri» matnga tayanmaydi — qöşilmaydi)
-const GAME_IDS=['wtiles','robot','race','rocket','rain','castle','gaps','anagram'];
+// Bosqiçli musobaqa: 2-bosqiç va keyingilarida tanlanadigan turlar: oddiy matn yoziş yoki öyin (plitkalar va zanjir qöşilmaydi)
+const GAME_IDS=['text','robot','race','rocket','rain','castle','gaps','anagram'];   // 'text' — oddiy matn yoziş; «Söz plitkalari» (wtiles) va «Söz zanjiri» (chain) musobaqaga mos kelmaydi
 const MAX_STAGES=8, MAX_GAME_WORDS=100, MIN_GAME_WORDS=5;
 const PR = PropertiesService.getScriptProperties();
 
@@ -126,7 +126,7 @@ function route(b){
   if(A=='me') return {ok:true,u:u?pub(u):null,now};
   if(A=='changePass'){
     need(u,'Avval hisobga kiring'); const old=String(b.old||''),np=String(b.p||''),fu=all('Users').find(x=>x.id==u.id); need(fu);
-    need(old&&fu.hash===hash(old,fu.salt),'Eski parol notoʻgʻri'); need(np.length>=6,'Yangi parol kamida 6 belgi boʻlsin');
+    need(old&&fu.hash===hash(old,fu.salt),'Eski parol notöğri'); need(np.length>=6,'Yangi parol kamida 6 belgi bölsin');
     const salt=Utilities.getUuid(); setCell('Users',fu._r,'salt',salt); setCell('Users',fu._r,'hash',hash(np,salt)); return {ok:true};
   }
   if(A=='contests'){
@@ -195,6 +195,7 @@ function route(b){
       const no=(i+2)+'-bosqiç: ',g=String(x&&x.game||''),tx=latinize(String(x&&x.text||'').trim());
       need(GAME_IDS.indexOf(g)>=0,no+'öyin tanlanmagan');
       need(tx.length<=3000,no+'matn 3000 belgidan oşmasin');
+      if(g=='text'){need(tx.length>=20,no+'oddiy matn yoziş uçun matn kamida 20 belgi bölişi kerak');return {g,text:tx};}
       const nw=gwords(tx).length;
       need(nw>=MIN_GAME_WORDS,no+'matnda kamida '+MIN_GAME_WORDS+' ta yaroqli söz kerak (hozir '+nw+')');
       need(nw<=MAX_GAME_WORDS,no+'matn '+MAX_GAME_WORDS+' ta sözdan oşmasin (hozir '+nw+')');
@@ -231,7 +232,7 @@ function route(b){
     const mine=all('Results').filter(r=>r.cid==c.id&&r.uid==u.id),has=i=>mine.some(r=>stageNo(r)===i);
     need(!has(k),'Natija allaqaçon saqlangan');
     need(k==1||has(k-1),'Avval oldingi bosqiçni tugating');
-    const txt=k==1?String(c.text):String(SG[k-2].text||''),game=k>1;
+    const txt=k==1?String(c.text):String(SG[k-2].text||''),game=k>1&&SG[k-2].g!='text';   // oddiy matn bosqiçi — 1-bosqiçdagidek hisoblanadi
     const n=Math.max(0,Math.min(+b.n||0,txt.length)),acc=Math.max(0,Math.min(100,+b.acc||0));
     const spent=mine.reduce((x,r)=>x+(+r.sec||0),0);   // oldingi bosqiçlarga ketgan vaqt: jami vaqt boşlanişdan ötgan vaqtdan oşmaydi
     const sec=Math.max(0,Math.min(+b.sec||0,(now-+c.startAt)/1000+2+k-spent));

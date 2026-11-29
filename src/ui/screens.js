@@ -61,7 +61,7 @@ function gen(){
  const u=pickN(p,120);
  return u.concat(sh(u)).join(' ');
 }
-function openPr(){jankStart();ac();if(document.activeElement)document.activeElement.blur();show('pr');start();if(!CL.test)handsStart()}
+function openPr(){$('#rd').hidden=false;jankStart();ac();if(document.activeElement)document.activeElement.blur();show('pr');start();if(!CL.test)handsStart()}
 function begin(i){CL=ALL[i];const d=dn(CL);CI=d>=CL.sc.length?0:d;openPr()}
 function problem(){const l=[...ALL].reverse().find(x=>dn(x)>0)||ALL[0];
  CL={id:'pk',pk:1,t:'Problem harflar',lk:l.lk,cw:l.cw,sc:[{t:'p'}]};CI=0;openPr()}
@@ -94,7 +94,7 @@ function start(){
  $('#hsv').style.display=CL.test?'none':'';
 
  $('#kbs').hidden=!!CL.test;$('#hint').innerHTML='';   // sinovda klaviatura va qöllar körsatilmaydi
- $('#ex').textContent=CL.test?'« Sinov':CL.og?'« Öyinlar':CL.cs?'« Musobaqa':'« Darslar';
+ $('#ex').textContent=CL.test?(CL.back?'« Orqaga':'« Sinov'):CL.og?'« Öyinlar':CL.cs?'« Musobaqa':'« Darslar';
  $('#txt').className=S.tk?'tk':'';   // öyinda (va yengil rejimda) qöllar çizilmaydi — yengil va silliq işlaydi
  $('#pt').textContent=CL.t;
  if(S.gm){
