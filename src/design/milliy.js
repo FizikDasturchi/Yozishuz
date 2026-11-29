@@ -8,7 +8,7 @@ const css=`
  --lapis:#1f4aa8;--lapisd:#143378;--feruza:#1b9aa0;--oltin:#d9a83a;--xina:#a8322d;--ganch:#f7f0e0;--ganchd:#ecdfc0;
  --serif:"Marcellus","Cormorant Garamond",Georgia,serif;--sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;--pat:${T('lapis')}}
 html{background:var(--ganch)}
-body{font-family:var(--sans);background:linear-gradient(rgba(247,240,224,.92),rgba(247,240,224,.92)),${T('rang')} 0 0/300px;position:relative}
+body{font-family:var(--sans);background:linear-gradient(rgba(247,240,224,.72),rgba(247,240,224,.72)),${T('rang')} 0 0/260px;position:relative}
 h2,h3,.logo,summary,.uh,.tg h3,.ph h2,#mh h1{font-family:var(--serif);font-weight:400}
 h2{font-size:26px}
 main{position:relative;z-index:1;padding-top:30px}
@@ -30,30 +30,33 @@ main{position:relative;z-index:1;padding-top:30px}
 #nav button.on,#nav button.on:hover:not(:disabled){background:var(--lapis);color:#fff;border-color:var(--lapisd);box-shadow:0 2px 0 var(--lapisd)}
 
 #au button,#au a{background:#fffdf6;color:var(--lapisd);border:1.5px solid #c9b57c}
+#hd .logo{display:flex;align-items:center}#hd .logo img{width:36px;height:36px;margin-right:10px}
+#au button,#au button *{color:#111!important;text-shadow:none}#au button{background:#fffdf6;border:1.5px solid #c9b57c}#au button.pri{background:linear-gradient(#ecc15a,#d6a02a)}
+.tg.u0{background:linear-gradient(rgba(20,51,120,.6),rgba(20,51,120,.6)),${T('lapis')} 0 0/190px}
+.tg.u1{background:linear-gradient(rgba(10,90,96,.6),rgba(10,90,96,.6)),${T('feruza')} 0 0/190px}
+.tg.u2{background:linear-gradient(rgba(120,24,22,.55),rgba(120,24,22,.55)),${T('ikat')} 0 0/190px}
+.tg.u3{background:linear-gradient(rgba(60,30,110,.58),rgba(60,30,110,.58)),${T('binafsha')} 0 0/190px}
+.tg.u4{background:linear-gradient(rgba(70,50,5,.6),rgba(70,50,5,.6)),${T('rang')} 0 0/190px}
+.tg h3{color:#fff;font-size:26px}
+#gm{padding:10px;background:linear-gradient(rgba(20,51,120,.55),rgba(20,51,120,.55)),${T('lapis')} 0 0/150px;border:2px solid var(--oltin);box-shadow:none;border-radius:10px}
+#gm canvas{border-radius:6px}
 /* Tugma, karta (har kartada tepasida boşqa naqş tasmasi) */
 button{border-radius:8px;border:1.5px solid #c9b57c;box-shadow:0 2px 0 #d8c690;background:#fffdf6;font-family:var(--sans)}
 button:hover:not(:disabled){border-color:var(--lapis)}button:focus-visible{outline:3px solid var(--feruza)}
 button.pri{background:linear-gradient(#ecc15a,#d6a02a);border-color:#9c7216;color:#1c1608;box-shadow:0 3px 0 #9c7216;font-weight:800}
 .card{position:relative;padding-top:34px;background:var(--card);border-radius:10px;border:1.5px solid #d3bd86;box-shadow:0 0 0 4px var(--ganch),0 0 0 5px #e1d1a2,0 8px 18px rgba(60,40,10,.08)}
-.card::before{content:"";position:absolute;left:0;right:0;top:0;height:13px;border-radius:9px 9px 0 0;background:var(--pat) 0 30%/90px;border-bottom:2px solid var(--oltin)}
-section.card:nth-of-type(5n+2){--pat:${T('feruza')}}section.card:nth-of-type(5n+3){--pat:${T('ikat')}}section.card:nth-of-type(5n+4){--pat:${T('binafsha')}}section.card:nth-of-type(5n){--pat:${T('rang')}}
+.card::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:-1.5px;height:15px;border-radius:10px 10px 0 0;background:var(--pat) 0 30%/90px;border-bottom:2px solid var(--oltin)}
+section.card:nth-of-type(5n+2){--pat:${T('feruza')}}section.card:nth-of-type(5n+3){--pat:${T('marmar')}}section.card:nth-of-type(5n+4){--pat:${T('binafsha')}}section.card:nth-of-type(5n){--pat:${T('rang')}}
 .pm{padding-top:0}.pm::before{display:none}
 details{background:var(--card);border:1.5px solid #dccfaa;border-radius:10px;box-shadow:none}summary{color:var(--lapisd);font-size:19px}
 textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px solid #cdb97f!important;border-radius:8px!important;background:#fffdf6}
 
-/* Bosh sahifa: matn + töliq Registon surati (kesilmagan) */
-#mh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:26px;align-items:center;padding:22px;margin:6px 0 18px;border-radius:10px;border:2px solid var(--oltin);box-shadow:0 0 0 4px var(--ganch),0 0 0 5px #e1d1a2;background:linear-gradient(rgba(255,250,238,.9),rgba(255,250,238,.9)),${T('marmar')} 0 0/190px}
-#mh h1{font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:0 0 10px;color:var(--lapisd)}
+/* Bosh sahifa: keng Registon surati (töliq), matn tagida */
+#mh{margin:6px 0 20px;text-align:center}
+#mh figure{margin:0 0 16px;border:3px solid var(--oltin);outline:6px solid var(--ganch);border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(40,25,5,.22)}
+#mh img{display:block;width:100%;height:auto}
+#mh h1{font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:0 0 6px;color:var(--lapisd)}
 #mh p{margin:0;font-size:18px;color:var(--mut)}
-#mh figure{margin:0;border:3px solid var(--oltin);outline:6px solid var(--ganch);border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(40,25,5,.22)}
-#mh img{display:block;width:100%;height:auto;aspect-ratio:4/3}
-@media(max-width:760px){#mh{grid-template-columns:1fr}}
-/* Galereya: milliy meros */
-#gl{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:118px;gap:10px;margin:0 0 20px}
-#gl figure{margin:0;border:2px solid var(--oltin);border-radius:6px;overflow:hidden;background:#eee}
-#gl img{width:100%;height:100%;object-fit:cover;display:block}
-#gl .w{grid-column:span 2}#gl .t{grid-row:span 2}
-@media(max-width:760px){#gl{grid-template-columns:repeat(3,1fr);grid-auto-rows:90px}}
 .hero{border-radius:10px}
 .chip,.tst div{background:#f5ecd3;border-radius:8px}.chip b,.tst b,.rs b,.tbest b{color:var(--lapis)}
 #tr svg{background:radial-gradient(#f4e6bd,#e6d29a)}
@@ -96,7 +99,7 @@ textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px sol
 #ctabs{margin:10px 0 0}
 
 /* Pastki panel: yengil, naqş tasmasi bilan */
-#ft{position:relative;background:linear-gradient(rgba(252,247,233,.94),rgba(244,233,204,.94)),${T('fasad')} 0 0/260px;color:var(--ink);border-top:3px solid var(--oltin);box-shadow:none;margin-top:40px;z-index:1}
+#ft{position:relative;background:linear-gradient(rgba(252,247,233,.6),rgba(244,233,204,.6)),${T('lapis')} 0 0/240px;color:var(--ink);border-top:3px solid var(--oltin);box-shadow:none;margin-top:40px;z-index:1}
 #ft::before{content:"";position:absolute;left:0;right:0;top:-14px;height:11px;background:${T('ikat')} 0 40%/100px;border-bottom:3px solid var(--oltin)}
 #ft h3{color:var(--lapisd);font-size:24px}
 .pp,.club-credit{background:#fffaf0;border:1.5px solid #dccfaa;border-radius:8px}
