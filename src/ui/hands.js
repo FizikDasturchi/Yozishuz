@@ -85,6 +85,13 @@ function handsSet(tg){
  }
  handsStart();
 }
+// Nishon körsatilmaydigan öyinlarda (masalan Söz zanjiri): qöl bosilgan harfning tugmasiga boradi va bosadi.
+// Javobni oçib qöymaydi — çunki qöl harf bosilgandan KEYIN harakatlanadi.
+function handsTouch(c){
+ if(!FD.lp||!c||c.length!==1)return;
+ if(c!==' '&&!codeOf[c.toLowerCase()])return;
+ handsSet(c);handsPress();
+}
 // Töğri tugma bosilganda: barmoq "bosadi"
 function handsPress(){
  if(HA.act&&FD[HA.act])FD[HA.act].pulse=1;
