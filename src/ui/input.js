@@ -4,13 +4,12 @@
    Öyin tugagan paytda (e'lon körinib turganda) ENTER natijani kutmay şuni darhol bajaradi.
    Depends: config.js, stats.js, sounds.js, hands.js, screens.js
    ============================================================ */
-// Qoida: ş ç ö ğ ʼ ni foydalanuvçi qanday yozsa, şunday qabul qilinadi.
+// Qoida: [ ] ; ' \ va Shift bilan { } : " | — ÖZ VAZIFASIDA qoladi (belgining özi yoziladi), çunki matnda ular ham kerak bölişi mumkin.
+// Yangi harflar (ş ç ö ğ ʼ) şunday yoziladi:
 //  1) Kompyuterida özbek/turk klaviatura bölsa — tizim harfning özini beradi (e.key = 'ş', 'ö' ...) va u töğridan-töğri qabul qilinadi.
-//  2) Ingliz klaviaturasida esa [ ] ; ' \ belgilari mos harfga ötkaziladi: [→ö  ]→ğ  ;→ş  '→ç  \→ʼ  (Shift — bosh harf).
-//  W va C öz holicha qoladi (ular özbek alifbosida yöq).
-// Qö'şimça usullar (ingliz klaviaturasidagi eski usullar işlayveradi):
-//  W → ş,  C → ç   (özbek alifbosida W va C yöq; faqat matnda aynan şu belgi kelsa — özi yoziladi)
-//  Ctrl+O → ö,  Ctrl+G → ğ   (Shift bilan — bosh harf)
+//  2) Ingliz klaviaturasida:  Ctrl+O → ö,  Ctrl+G → ğ,  W → ş,  C → ç   (Shift bilan — bosh harf).
+//     W va C özbek alifbosida yöq: matnda aynan w yoki c kelsa, özi yoziladi.
+//  3) Tutuq (ʼ): apostrof tugmasi (') yoki \ — faqat matnda tutuq kelganda tutuq deb hisoblanadi, boşqa joyda ' ning özi yoziladi.
 function curTarget(){
  try{return S.gm?(S.game?S.game.target():''):S.find?(S.found?'':S.fc):(S.text||'')[S.i]||''}catch(x){return ''}
 }
@@ -24,16 +23,18 @@ function charOf(e){
   return null;
  }
  if(k.length===1&&'şçöğŞÇÖĞ'.includes(k))return k;
- if(k.length===1&&'ʼʻ’‘`´'.includes(k))return 'ʼ';
- if(k.length===1&&'wWcC'.includes(k)){
+  if(k.length===1&&'wWcC'.includes(k)){
   const tg=curTarget();
   if(tg&&tg.toLowerCase()===k.toLowerCase())return k;   // matnda aynan w/c bölsa — özini yozamiz
   return k==='w'?'ş':k==='W'?'Ş':k==='c'?'ç':'Ç';
  }
- const m=KEYMAP[e.code];
- if(m&&(k===m[0]||k===m[1]))return k===m[1]?m[2].toUpperCase():m[2];
  if(k.length!==1)return null;
- return k==="'"?'ʼ':k;
+ // Tutuq: matnda ʼ (yoki apostrof) kelsa — apostrof tugmalari (' ` ´ ‘ ’ ʻ ʼ) va \ shuni yozadi. Boşqa joyda — belgining özi.
+ if("'`´‘’ʻʼ".includes(k)||(e.code==='Backslash'&&k==='\\')){
+  const tg=curTarget();
+  if(tg&&"'`´‘’ʻʼ".includes(tg))return tg;
+ }
+ return k;   // [ ] ; ' \ { } : " | va boşqalar — öz holicha
 }
 addEventListener('keydown',e=>{
  if(e.target.tagName=='TEXTAREA'||$('#pr').hidden)return;

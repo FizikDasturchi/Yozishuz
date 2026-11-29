@@ -136,7 +136,10 @@ function paint(){
   kbSet(tg);
   handsSet(tg);
   let h='';
-  if(tg){if(tg==' ')h='Probel — bosh barmoq bilan';else{const c=codeOf[tg.toLowerCase()];h=`<b>${tg}</b> — `+(c?`<b>${cap(c)}</b> tugmasi`:'belgi')+(c&&tg!==tg.toLowerCase()?' + Shift':'')+(c?` · <span class="mut">${fing(c)}</span>`:'')}}
+  if(tg){if(tg==' ')h='Probel — bosh barmoq bilan';else{const lo=tg.toLowerCase(),c=codeOf[lo],up=tg!==lo,al=ALT[lo];
+   if(al){const keys=[al[0],up?'Shift':'',al[1]].filter(Boolean).join(' + ');
+    h=`<b>${tg}</b> — ingliz klaviaturasida <b>${keys}</b>`+(lo=='ʼ'?' yoki <b>\\</b>':'')+(lo=='ʼ'?'':` · <span class="mut">özbek/turk klaviaturada ${tg} tugmasi</span>`)}
+   else h=`<b>${tg}</b> — `+(c?`<b>${cap(c)}</b> tugmasi`:'belgi')+(c&&up?' + Shift':'')+(c?` · <span class="mut">${fing(c)}</span>`:'')}}
   $('#hint').innerHTML=h;
  }
 }

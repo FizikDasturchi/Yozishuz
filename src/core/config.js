@@ -1,6 +1,6 @@
 /* ============================================================
    config.js — umumiy sozlamalar, klaviatura xaritasi, barmoqlar.
-   Provides: $, PASS, MAXP, GOAL, KEY, TH, KEYMAP, ROWS,
+   Provides: $, PASS, MAXP, GOAL, KEY, TH, KEYMAP, ALT, ROWS,
              lab, cap, codeOf, FG, fobj, fing
    ============================================================ */
 const $=s=>document.querySelector(s);
@@ -24,6 +24,8 @@ const ROWS=[
  ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote'],
  ['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']
 ];
+// Ingliz klaviaturasida yangi harf qanday yoziladi: [oldingi tugma, tugma]. [ ] ; ' \ öz vazifasida qoladi.
+const ALT={'ö':['Ctrl','O'],'ğ':['Ctrl','G'],'ş':['','W'],'ç':['','C'],'ʼ':['',"'"]};
 const PL={Semicolon:';',Comma:',',Period:'.',Slash:'/'};
 const lab=c=>KEYMAP[c]?KEYMAP[c][2]:c.startsWith('Key')?c[3].toLowerCase():PL[c];
 const cap=c=>KEYMAP[c]?KEYMAP[c][0].toUpperCase():lab(c).toUpperCase();
