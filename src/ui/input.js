@@ -92,6 +92,7 @@ function gameKey(c,now){
  const g=S.game;if(!g||g.over)return;
  const tg=g.target(),r=g.key(c);
  if(r===-1)return;
+ if(!tg){kbSet(c);handsTouch(c)}   // nishonsiz öyinlarda (zanjir va h.k.) qöl va klaviatura bosilgan harfni kuzatadi
  if(!S.t0){S.t0=now;S.tl=now}
  S.tot++;
  if(tg&&tg!==' '){const k=tg.toLowerCase(),v=P.keys[k]=P.keys[k]||{t:0,e:0};v.t++;if(r===0)v.e++}
