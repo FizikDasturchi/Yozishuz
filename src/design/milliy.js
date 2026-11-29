@@ -99,43 +99,47 @@ textarea,#dg input,#cont input,#usr input,#add input[type=text]{border:1.5px sol
 #ctabs{margin:10px 0 0}
 
 /* Pastki panel: yengil, naqş tasmasi bilan */
-#ft{position:relative;background:linear-gradient(rgba(252,247,233,.6),rgba(244,233,204,.6)),${T('lapis')} 0 0/240px;color:var(--ink);border-top:3px solid var(--oltin);box-shadow:none;margin-top:40px;z-index:1}
+#ft{position:relative;background:linear-gradient(rgba(252,247,233,.58),rgba(244,233,204,.62)),${T('gumbaz')} 0 0/260px;color:var(--ink);border-top:3px solid var(--oltin);box-shadow:none;margin-top:40px;z-index:1}
 #ft::before{content:"";position:absolute;left:0;right:0;top:-14px;height:11px;background:${T('ikat')} 0 40%/100px;border-bottom:3px solid var(--oltin)}
 #ft h3{color:var(--lapisd);font-size:24px}
 .pp,.club-credit{background:#fffaf0;border:1.5px solid #dccfaa;border-radius:8px}
 
-/* ===== Tuzatma 1: yuqori panel hamma vaqt ekran içida qoladi =====
-   Sabab: #nav "nowrap" edi va uzun ism (profil tugmasi) şu qatorga sig'may, sahifadan çiqib ketardi.
-   Endi: 1-qator = logo + şior + profil (uzun ism "…" bilan qisqaradi), 2-qator = bölimlar (sig'masa qatorga öradi). */
+/* ===== Yuqori panel: logo eng çapda, bölimlar va ism öng tarafda, bitta qatorda =====
+   Sig'masa (tor ekran) bölimlar keyingi qatorga öradi, lekin sahifadan hecqaçon çiqib ketmaydi. */
 html,body{max-width:100%;overflow-x:clip}
-#hd .in{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:8px}
-#hd .in>small{flex:1 1 200px;min-width:0}
-#hd #au{order:2;margin-left:auto!important;flex:0 1 auto;min-width:0;max-width:100%;display:flex}
-#hd #au .profile-trigger{max-width:100%;min-width:0}
-#hd #au .profile-trigger span{display:block;min-width:0;max-width:min(300px,52vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hd #nav{order:3;flex:1 1 100%;width:100%;min-width:0;margin-left:0;flex-wrap:wrap;gap:8px;overflow:visible}
+#hd .in{max-width:none;display:flex;flex-wrap:wrap;align-items:center;column-gap:18px;row-gap:8px;padding-left:clamp(12px,1.8vw,30px);padding-right:clamp(12px,1.8vw,30px)}
+#hd .in>.logo{flex:none}
+#hd .in>small{flex:0 1 auto;min-width:0}
+#hd #nav{margin-left:auto;flex:0 1 auto;width:auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;gap:8px;overflow:visible}
 #hd #nav button{flex:0 0 auto}
+#hd #au{margin-left:8px!important;flex:0 1 auto;min-width:0;max-width:100%;display:flex}
+#hd #au .profile-trigger{max-width:100%;min-width:0}
+#hd #au .profile-trigger span{display:block;min-width:0;max-width:min(340px,45vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1400px){#hd .in>small{display:none}}
 
-/* ===== Tuzatma 2: Registon surati + foydalanuvçi holati — bitta blok =====
-   Holat kartasi (nihol, yulduz, tezlik, aniqlik, kunlik maqsad) suratning pastida şaffof ganç oyna bölib turadi. */
-#mh{position:relative;margin:6px 0 20px;text-align:left}
-#mh figure{margin:0}
-#mh .tx{position:absolute;left:0;right:0;top:0;padding:24px 28px 80px;text-align:center;background:linear-gradient(rgba(18,12,45,.72),rgba(18,12,45,0));pointer-events:none}
-#mh h1{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65)}
-#mh p{color:#fff3d6;text-shadow:0 1px 6px rgba(0,0,0,.75)}
-#mh .hero{--pat:${T('feruza')};position:absolute;left:18px;right:18px;bottom:18px;margin:0;z-index:2;padding:30px 18px 14px;gap:12px 20px;
- background:rgba(255,250,240,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
- box-shadow:0 10px 28px rgba(20,10,0,.38),0 0 0 3px rgba(247,240,224,.92)}
+/* ===== Bosh sahifa: Registon surati (çapda) va holat kartasi (öngda) yonma-yon =====
+   Ikkalasi bir qator balandligida, bir-birini tösmaydi. Tor ekranda ketma-ket joylaşadi. */
+#mh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:20px;align-items:stretch;margin:6px 0 22px;text-align:left}
+#mh figure{grid-area:1/1;position:relative;margin:0;min-height:340px}
+#mh figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+#mh .tx{grid-area:1/1;align-self:start;position:relative;z-index:1;padding:18px 20px 60px;text-align:center;background:linear-gradient(rgba(18,12,45,.72),rgba(18,12,45,0));pointer-events:none}
+#mh h1{font-size:clamp(22px,2.5vw,32px);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);margin:0 0 4px}
+#mh p{font-size:16px;color:#fff3d6;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+#mh .hero{--pat:${T('feruza')};grid-area:1/2;margin:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;padding:34px 16px 16px}
+#mh #tr{justify-content:flex-start}
 #mh #tr svg{width:84px;height:auto}
-#mh .chips{min-width:260px;gap:8px}
-#mh .chip{padding:6px 12px;min-width:100px}
+#mh .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;min-width:0}
+#mh .chip{min-width:0;padding:6px 10px;font-size:13px;line-height:1.3}
 #mh .chip b{font-size:22px}
-#mh .chip.wide{padding:6px 12px 8px}
-@media(max-width:819px){
- #mh .tx{position:static;padding:14px 4px 0;background:none;text-align:center;pointer-events:auto}
- #mh h1{color:var(--lapisd);text-shadow:none}
- #mh p{color:var(--mut);text-shadow:none}
- #mh .hero{position:relative;left:auto;right:auto;bottom:auto;margin:14px 0 0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 4px var(--ganch),0 0 0 5px #e1d1a2,0 8px 18px rgba(60,40,10,.08)}
+#mh .chip.wide{grid-column:1/-1;padding:7px 12px 9px;font-size:14px}
+@media(max-width:859px){
+ #mh{display:block}
+ #mh figure{min-height:0}
+ #mh figure img{position:static;height:auto}
+ #mh .tx{position:static;padding:14px 4px 0;background:none;pointer-events:auto}
+ #mh h1{font-size:clamp(26px,6vw,36px);color:var(--lapisd);text-shadow:none}
+ #mh p{font-size:17px;color:var(--mut);text-shadow:none}
+ #mh .hero{margin-top:14px}
 }
 `;
 const s=document.createElement('style');s.id='milliy';s.textContent=css;document.head.appendChild(s);
