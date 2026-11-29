@@ -5,7 +5,7 @@ const FOLDER_ID = '';            // bösh qoldirsangiz — "YozishUz" papkasi ö
 const MAIN = ['shamsiddinovmuhammadsodiq','muhammadsodiqshamsiddinov','rajabovdilshodbek','dilshodbekrajabov'];
 const CD = 8000;                 // admin tasdiqlaganidan keyin boşlanişgaça sanoq (ms)
 const H = {Users:['id','ism','fam','key','salt','hash','role','created'],
-  Contests:['id','title','text','fileId','fileName','plan','dur','status','startAt','endAt','by','created'],
+  Contests:['id','title','text','fileId','fileName','plan','dur','status','startAt','endAt','by','created','kind','vis','code'],
   Results:['cid','uid','name','wpm','acc','err','chars','sec','score','at']};
 const PR = PropertiesService.getScriptProperties();
 
@@ -15,8 +15,26 @@ function setup(){
   const ss = SpreadsheetApp.create('YozishUz-DB'); DriveApp.getFileById(ss.getId()).moveTo(f);
   Object.keys(H).forEach((n,i)=>{const s=i?ss.insertSheet(n):ss.getSheets()[0].setName(n); s.appendRow(H[n]);});
   const files = f.createFolder('fayllar');
-  PR.setProperties({SS:ss.getId(), FILES:files.getId(), SECRET:Utilities.getUuid()+Utilities.getUuid()});
+  PR.setProperties({SS:ss.getId(), FILES:files.getId(), SECRET:Utilities.getUuid()+Utilities.getUuid(), SCHEMA:'2'});
   return 'Tayyor';
+}
+// Eski jadvalga yangi ustunlar (kind, vis, code) qöşiladi. Avtomatik bir marta işlaydi; qö'lda ham yurgizsa bölada.
+function migrate(){
+  const lock=LockService.getScriptLock();lock.waitLock(20000);
+  try{
+    if(PR.getProperty('SCHEMA')==='2')return 'Allaqaçon yangilangan';
+    const s=sheet('Contests'),hd=s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0];
+    H.Contests.forEach((k,i)=>{if(hd.indexOf(k)<0)s.getRange(1,i+1).setValue(k);});
+    const n=s.getLastRow()-1,ik=H.Contests.indexOf('kind')+1;
+    if(n>0){const cur=s.getRange(2,ik,n,2).getValues();s.getRange(2,ik,n,2).setValues(cur.map(r=>[r[0]||'contest',r[1]||'public']));}
+    invalidate('Contests');PR.setProperty('SCHEMA','2');return 'Yangilandi';
+  }finally{lock.releaseLock();}
+}
+// Takrorlanmas 6 xonali ID (musobaqa va bellaşuv uçun umumiy)
+function genCode(){
+  const used={};all('Contests').forEach(c=>{if(c.code!=='')used[String(c.code)]=1;});
+  for(let i=0;i<300;i++){const n=String(100000+Math.floor(Math.random()*900000));if(!used[n])return n;}
+  throw new Error('ID yaratib bölmadi, qayta urinib köring');
 }
 function latinize(s){
   const map={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'x','ц':'s','ч':'ç','ш':'ş','щ':'ş','ъ':'','ь':'','ы':'i','э':'e','ю':'yu','я':'ya','ў':'ö','ғ':'ğ','қ':'q','ҳ':'h'};
@@ -51,8 +69,9 @@ function st(c,now){
   if(c.status=='running'&&c.endAt&&now>=+c.endAt){setCell('Contests',c._r,'status','ended');c.status='ended';}
   return c.status;
 }
+const isOwn=(c,u)=>!!(u&&String(u.id)===String(c.by));
 function lite(c,u,now,rs){
-  return {id:c.id,title:c.title,by:c.by,owner:!!(u&&String(u.id)===String(c.by)),plan:+c.plan,dur:+c.dur,state:st(c,now),startAt:+c.startAt,endAt:+c.endAt,file:!!c.fileName,
+  return {id:c.id,title:c.title,by:c.by,owner:isOwn(c,u),kind:c.kind=='battle'?'battle':'contest',vis:c.vis=='private'?'private':'public',code:isOwn(c,u)?String(c.code||''):'',plan:+c.plan,dur:+c.dur,state:st(c,now),startAt:+c.startAt,endAt:+c.endAt,file:!!c.fileName,
     n:rs.filter(r=>r.cid==c.id).length,mine:!!(u&&rs.some(r=>r.cid==c.id&&r.uid==u.id))};
 }
 function doPost(e){
@@ -60,7 +79,7 @@ function doPost(e){
   try{body=JSON.parse(e.postData.contents);}catch(err){return ContentService.createTextOutput(JSON.stringify({ok:false,e:'JSON xato'})).setMimeType(ContentService.MimeType.JSON);}
   const writes=['register','changePass','setRole','deleteUser','create','approve','endNow','del','submit'];
   const lock=LockService.getScriptLock(),useLock=writes.includes(body.a);
-  try{if(useLock)lock.waitLock(12000);out=route(body);}catch(err){out={ok:false,e:String(err.message||err)};}
+  try{if(PR.getProperty('SCHEMA')!=='2')migrate();if(useLock)lock.waitLock(12000);out=route(body);}catch(err){out={ok:false,e:String(err.message||err)};}
   finally{if(useLock&&lock.hasLock())lock.releaseLock();}
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -90,14 +109,26 @@ function route(b){
     const salt=Utilities.getUuid(); setCell('Users',fu._r,'salt',salt); setCell('Users',fu._r,'hash',hash(np,salt)); return {ok:true};
   }
   if(A=='contests'){
-    const rs=all('Results');
-    return {ok:true,now,list:all('Contests').map(c=>lite(c,u,now,rs)).sort((a,z)=>a.plan-z.plan)};
+    const rs=all('Results'),ids=Array.isArray(b.ids)?b.ids.slice(0,40).map(String):[];
+    // Maxfiy musobaqa/bellaşuv: faqat tashkilotçiga va ID bilan kirgan qatnaşuvçilarga körinadi
+    const vis=c=>c.vis!='private'||isOwn(c,u)||ids.includes(String(c.id));
+    return {ok:true,now,list:all('Contests').filter(vis).map(c=>lite(c,u,now,rs)).sort((a,z)=>a.plan-z.plan)};
+  }
+  if(A=='byCode'){
+    const cc=CacheService.getScriptCache(),rk='BC'+(u?u.id:'anon'),tries=+(cc.get(rk)||0);
+    need(tries<30,'Juda köp urinish. Bir daqiqadan söng qayta urinib köring');cc.put(rk,String(tries+1),60);
+    const code=String(b.code||'').replace(/\D/g,''),kind=b.kind=='battle'?'battle':'contest';
+    need(code.length>=6,'ID 6 xonali son bölişi kerak');
+    const c=all('Contests').find(x=>x.vis=='private'&&String(x.code)===code);
+    need(c,'Bunday ID topilmadi');
+    need(c.kind==kind,c.kind=='battle'?'Bu bellaşuv ID si. «Maxfiy Bellaşuvga kiriş» joyiga yozing':'Bu musobaqa ID si. «Maxfiy Musobaqaga kiriş» joyiga yozing');
+    return {ok:true,c:lite(c,u,now,all('Results'))};
   }
   if(A=='contest'){
     const c=all('Contests').find(x=>x.id==b.id); need(c,'Musobaqa topilmadi');
     const s=st(c,now),rs=all('Results').filter(r=>r.cid==c.id).sort((a,z)=>z.score-a.score);
-    return {ok:true,now,c:{id:c.id,title:c.title,by:c.by,owner:!!(u&&String(u.id)===String(c.by)),plan:+c.plan,dur:+c.dur,state:s,startAt:+c.startAt,endAt:+c.endAt,fileName:c.fileName,
-      text:(u&&String(u.id)!==String(c.by)&&s=='running'&&now>=+c.startAt-3000)?c.text:undefined},
+    return {ok:true,now,c:{id:c.id,title:c.title,by:c.by,owner:isOwn(c,u),kind:c.kind=='battle'?'battle':'contest',vis:c.vis=='private'?'private':'public',code:isOwn(c,u)?String(c.code||''):'',plan:+c.plan,dur:+c.dur,state:s,startAt:+c.startAt,endAt:+c.endAt,fileName:c.fileName,
+      text:(u&&(!isOwn(c,u)||c.kind=='battle')&&s=='running'&&now>=+c.startAt-3000)?c.text:undefined},   // bellaşuvda tashkilotçi ham öynaydi
       board:rs.map(r=>({name:r.name,wpm:r.wpm,acc:r.acc,score:r.score})),mine:!!(u&&rs.some(r=>r.uid==u.id))};
   }
   if(A=='users'){
@@ -116,18 +147,24 @@ function route(b){
     sheet('Users').deleteRow(x._r);invalidate('Users'); dropU(x.id); return {ok:true};
   }
   if(A=='create'){
-    need(isAdm(u)); const title=latinize(String(b.title||'').trim()),text=latinize(String(b.text||'').trim());
+    const kind=b.kind=='battle'?'battle':'contest';
+    if(kind=='battle')need(u,'Bellaşuv qöşiş uçun avval hisobga kiring'); else need(isAdm(u),'Musobaqa qöşişni faqat adminlar qila oladi');
+    if(kind=='battle')need(all('Contests').filter(x=>x.kind=='battle'&&String(x.by)===String(u.id)&&x.status!='ended').length<10,'Tugamagan bellaşuvlaringiz köp. Avvalgilarini tugating yoki öçiring');
+    const vis=kind=='battle'?'private':(b.vis=='private'?'private':'public');   // bellaşuv doim maxfiy (ID bilan)
+    const title=latinize(String(b.title||'').trim()),text=latinize(String(b.text||'').trim());
     need(title&&text.length>=20,'Nom va matn (kamida 20 belgi) kerak'); need(text.length<=10000,'Matn 10 000 belgidan oşmasin');
     let fileId='',fileName='';
-    if(b.file){need(b.file.b64.length<7e6,'Fayl 5 MB dan oşmasin');
+    if(b.file&&kind=='contest'){need(b.file.b64.length<7e6,'Fayl 5 MB dan oşmasin');
       const f=DriveApp.getFolderById(PR.getProperty('FILES')).createFile(Utilities.newBlob(Utilities.base64Decode(b.file.b64),b.file.mime,b.file.name));
       fileId=f.getId();fileName=b.file.name;}
-    const nc={id:Utilities.getUuid(),title,text,fileId,fileName,plan:+b.plan,dur:0,status:'waiting',startAt:0,endAt:0,by:u.id,created:now};
+    const nc={id:Utilities.getUuid(),title,text,fileId,fileName,plan:+b.plan,dur:0,status:'waiting',startAt:0,endAt:0,by:u.id,created:now,kind,vis,code:vis=='private'?genCode():''};
     put('Contests',nc);
     return {ok:true,c:lite(nc,u,now,[])};
   }
   if(A=='approve'||A=='endNow'||A=='del'){
-    need(isAdm(u)); const c=all('Contests').find(x=>x.id==b.id); need(c,'Topilmadi'); const s=st(c,now);
+    need(u,'Ruxsat yöq'); const c=all('Contests').find(x=>x.id==b.id); need(c,'Topilmadi');
+    need(isAdm(u)||(c.kind=='battle'&&isOwn(c,u)),'Ruxsat yöq');   // bellaşuvni oddiy foydalanuvçi (tashkilotçi) özi boşqaradi
+    const s=st(c,now);
     const cols=H.Contests.indexOf('status')+1;   // status, startAt, endAt — yonma-yon ustunlar: bitta yozuv bilan özgartiriladi
     if(A=='approve'){
       need(String(u.id)===String(c.by),'Faqat musobaqa tashkilotchisi tasdiqlashi mumkin'); need(s=='waiting','Allaqaçon boşlangan');
@@ -144,7 +181,7 @@ function route(b){
     return {ok:true};
   }
   if(A=='submit'){
-    need(u,'Avval röyhatdan öting'); const c=all('Contests').find(x=>x.id==b.id); need(c,'Topilmadi'); need(u.id!=c.by,'Musobaqa tashkilotchisi ushbu musobaqada qatnasha olmaydi'); st(c,now);
+    need(u,'Avval röyhatdan öting'); const c=all('Contests').find(x=>x.id==b.id); need(c,'Topilmadi'); need(c.kind=='battle'||u.id!=c.by,'Musobaqa tashkilotchisi ushbu musobaqada qatnasha olmaydi'); st(c,now);
     need(c.status=='running'&&now>=+c.startAt,'Musobaqa vaqti öçgan');
     need(!all('Results').some(r=>r.cid==c.id&&r.uid==u.id),'Natija allaqaçon saqlangan');
     const n=Math.max(0,Math.min(+b.n||0,c.text.length)),acc=Math.max(0,Math.min(100,+b.acc||0));

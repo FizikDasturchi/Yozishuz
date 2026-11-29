@@ -8,11 +8,28 @@
 //  1) Kompyuterida özbek/turk klaviatura bölsa — tizim harfning özini beradi (e.key = 'ş', 'ö' ...) va u töğridan-töğri qabul qilinadi.
 //  2) Ingliz klaviaturasida esa [ ] ; ' \ belgilari mos harfga ötkaziladi: [→ö  ]→ğ  ;→ş  '→ç  \→ʼ  (Shift — bosh harf).
 //  W va C öz holicha qoladi (ular özbek alifbosida yöq).
+// Qö'şimça usullar (ingliz klaviaturasidagi eski usullar işlayveradi):
+//  W → ş,  C → ç   (özbek alifbosida W va C yöq; faqat matnda aynan şu belgi kelsa — özi yoziladi)
+//  Ctrl+O → ö,  Ctrl+G → ğ   (Shift bilan — bosh harf)
+function curTarget(){
+ try{return S.gm?(S.game?S.game.target():''):S.find?(S.found?'':S.fc):(S.text||'')[S.i]||''}catch(x){return ''}
+}
 function charOf(e){
- if(e.ctrlKey||e.metaKey||e.altKey)return null;
  const k=e.key;
+ if(e.ctrlKey||e.metaKey||e.altKey){
+  if((e.ctrlKey||e.metaKey)&&!e.altKey){
+   if(e.code==='KeyO')return e.shiftKey?'Ö':'ö';
+   if(e.code==='KeyG')return e.shiftKey?'Ğ':'ğ';
+  }
+  return null;
+ }
  if(k.length===1&&'şçöğŞÇÖĞ'.includes(k))return k;
  if(k.length===1&&'ʼʻ’‘`´'.includes(k))return 'ʼ';
+ if(k.length===1&&'wWcC'.includes(k)){
+  const tg=curTarget();
+  if(tg&&tg.toLowerCase()===k.toLowerCase())return k;   // matnda aynan w/c bölsa — özini yozamiz
+  return k==='w'?'ş':k==='W'?'Ş':k==='c'?'ç':'Ç';
+ }
  const m=KEYMAP[e.code];
  if(m&&(k===m[0]||k===m[1]))return k===m[1]?m[2].toUpperCase():m[2];
  if(k.length!==1)return null;
@@ -85,4 +102,26 @@ addEventListener('keyup',e=>{
  if(e.target.tagName=='TEXTAREA'||$('#pr').hidden||$('#res').hidden===false||S.gm)return;
  if(charOf(e)===null)return;
  clickUp();
+});
+
+// Matn kiritiş maydonlarida (login, nom, ID va h.k.): Ctrl+O → ö, Ctrl+G → ğ.
+// W → ş va C → ç faqat data-uz belgisi bor maydonlarda (ism, familiya, nom) — boşqa joylarda (parol, ID, eski lotin matni) özgarmaydi.
+function insertAtCaret(t,ch){
+ t.focus();
+ let ok=false;try{ok=document.execCommand('insertText',false,ch)}catch(x){}
+ if(!ok){const a=t.selectionStart,b=t.selectionEnd;t.setRangeText(ch,a,b,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}
+}
+addEventListener('keydown',e=>{
+ const t=e.target;if(!t||!t.tagName)return;
+ const isTxt=t.tagName=='TEXTAREA'||(t.tagName=='INPUT'&&/^(text|search)$/.test(t.type||'text'));
+ if(!isTxt||!$('#pr').hidden)return;
+ let ch=null;
+ if((e.ctrlKey||e.metaKey)&&!e.altKey){
+  if(e.code==='KeyO')ch=e.shiftKey?'Ö':'ö';
+  else if(e.code==='KeyG')ch=e.shiftKey?'Ğ':'ğ';
+ }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&t.hasAttribute('data-uz')&&e.key.length===1){
+  const m={w:'ş',W:'Ş',c:'ç',C:'Ç'};if(m[e.key])ch=m[e.key];
+ }
+ if(ch===null)return;
+ e.preventDefault();insertAtCaret(t,ch);
 });

@@ -57,7 +57,7 @@ async function loadProfileUsers(){
 function changePass(){profilePanel();}
 function login(cb){
  const d=$('#dg');let reg=false;
- const draw=()=>{d.innerHTML=`<h3>${reg?'Röyhatdan ötiş':'Kirish'}</h3><input id="gf" placeholder="Familiya"><input id="gi" placeholder="Ism"><div style="display:flex;gap:6px;align-items:center"><input id="gp" type="password" placeholder="Parol (kamida 6 belgi)" style="flex:1"><button type="button" id="eye" class="sm">👁</button></div><p class="mut" id="ge"></p><p><button class="pri" id="gok">${reg?'Röyhatdan ötiş':'Kirish'}</button> <button id="gx">Yopiş</button></p><p><a href="#" id="gs">${reg?'Hisobim bor — kirish':'Hisobim yöq — röyhatdan ötiş'}</a></p>`;
+ const draw=()=>{d.innerHTML=`<h3>${reg?'Röyhatdan ötiş':'Kirish'}</h3><input id="gf" data-uz placeholder="Familiya"><input id="gi" data-uz placeholder="Ism"><div style="display:flex;gap:6px;align-items:center"><input id="gp" type="password" placeholder="Parol (kamida 6 belgi)" style="flex:1"><button type="button" id="eye" class="sm">👁</button></div><p class="mut" id="ge"></p><p><button class="pri" id="gok">${reg?'Röyhatdan ötiş':'Kirish'}</button> <button id="gx">Yopiş</button></p><p><a href="#" id="gs">${reg?'Hisobim bor — kirish':'Hisobim yöq — röyhatdan ötiş'}</a></p>`;
   $('#gs').onclick=e=>{e.preventDefault();reg=!reg;draw()};$('#gx').onclick=()=>d.close();$('#eye').onclick=()=>{const p=$('#gp');p.type=p.type=='password'?'text':'password';$('#eye').textContent=p.type=='password'?'👁':'🙈'};
   $('#gok').onclick=async()=>{const b=$('#gok');b.disabled=true;$('#ge').textContent='Kuting…';
    try{const j=await api(reg?'register':'login',{fam:$('#gf').value,ism:$('#gi').value,p:$('#gp').value});setU(j);d.close();if(cb)cb();else navTo(curV)}
@@ -125,28 +125,38 @@ try{const q=JSON.parse(localStorage.getItem('yozish.cl')||'null');if(q&&Array.is
 const cSave=()=>{try{localStorage.setItem('yozish.cl',JSON.stringify({u:U?U.id:'',list:CQ.list}))}catch(e){}};
 const own=c=>!!(c&&(c.owner||(U&&c.by&&String(U.id)===String(c.by))));
 const canManage=c=>own(c)||!!(U&&U.role=='main');
+const plays=c=>!own(c)||(c&&c.kind=='battle');   // musobaqada tashkilotçi öynamaydi, bellaşuvda öynaydi
+const kindName=c=>c&&c.kind=='battle'?'Bellaşuv':'Musobaqa';
+const jKey=()=>'yozish.jn.'+(U?U.id:'');
+const jids=()=>{try{return JSON.parse(localStorage.getItem(jKey())||'[]')}catch(e){return[]}};
+const jadd=id=>{try{const a=jids().filter(x=>x!==id);a.unshift(id);localStorage.setItem(jKey(),JSON.stringify(a.slice(0,30)))}catch(e){}};
 const cFind=id=>(CQ.list||[]).find(x=>x.id===id);
 const setH=(sel,h)=>{const e=$(sel);if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}};
 function contStop(){VT++;clearTimeout(POLL);clearTimeout(LP);if(DV){clearInterval(DV.iv);clearTimeout(DV.goT);DV=null}CUR=null}
 function contRefreshUI(){if(curV!=='cont'||$('#cont').hidden)return;if(DV)DV.draw();else if($('#clist'))drawList()}
-function contPrefetch(){if(CQ.list)return;api('contests').then(j=>{if(!CQ.list){CQ={list:j.list,u:U?U.id:''};cSave()}}).catch(()=>{})}
+function contPrefetch(){if(CQ.list)return;api('contests',{ids:jids()}).then(j=>{if(!CQ.list){CQ={list:j.list,u:U?U.id:''};cSave()}}).catch(()=>{})}
 
 const rowHtml=c=>{
- const o=own(c),lab={waiting:'Admin tasdiqini kutmoqda',running:'🔴 Boşlandi',ended:'Tugagan'}[c.state];
+ const o=own(c),bt=c.kind=='battle',lab={waiting:bt?'Tashkilotçi tasdiqini kutmoqda':'Admin tasdiqini kutmoqda',running:'🔴 Boşlandi',ended:'Tugagan'}[c.state],
+  tag=bt?'⚔ Bellaşuv · ':c.vis=='private'?'🔒 Maxfiy · ':'',idt=o&&c.code?` · ID: <b>${esc(c.code)}</b>`:'';
  const main=o&&c.state=='waiting'?`<button class="pri" data-a="ap" data-id="${c.id}">✅ Tasdiqlaş</button>`:`<button class="pri" data-a="open" data-id="${c.id}">Ochiş</button>`;
  const del=canManage(c)?` <button data-a="del" data-id="${c.id}" title="Öçiriş">${DELC===c.id?'Aniqmi?':'🗑'}</button>`:'';
- return `<div class="tc" style="flex-direction:row;justify-content:space-between;margin:8px 0"><span><b>${esc(c.title)}</b><br><span class="mut">${dt(c.plan)} · ${lab} · ${c.n} natija${o?' · Siz tashkilotçisiz':''}</span></span><span>${main}${del}</span></div>`;
+ return `<div class="tc" style="flex-direction:row;justify-content:space-between;margin:8px 0"><span><b>${esc(c.title)}</b><br><span class="mut">${tag}${dt(c.plan)} · ${lab} · ${c.n} natija${idt}${o?' · Siz tashkilotçisiz':''}</span></span><span>${main}${del}</span></div>`;
 };
 function drawList(){
  if(!$('#ctabs'))return;
  const L=CQ.list||[],up=L.filter(c=>c.state!='ended'),past=L.filter(c=>c.state=='ended').reverse(),sel=CT=='up'?up:past;
- setH('#ctabs',`<button class="${CT=='up'?'pri':''}" data-a="t1">Kelgusi (${up.length})</button> <button class="${CT=='past'?'pri':''}" data-a="t2">Ötgan (${past.length})</button> ${isAdm()?'<button data-a="new">＋ Yangi musobaqa</button>':''}`);
+ setH('#ctabs',`<button class="${CT=='up'?'pri':''}" data-a="t1">Kelgusi (${up.length})</button> <button class="${CT=='past'?'pri':''}" data-a="t2">Ötgan (${past.length})</button> ${isAdm()?'<button data-a="new">＋ Yangi musobaqa</button>':''} <button data-a="newb">⚔ Bellaşuv qöşiş</button>`);
  setH('#clist',sel.map(rowHtml).join('')||'<p class="mut">Hozircha yöq</p>');
 }
 function contView(){
  contStop();show('cont');
  const el=$('#cont');el.onclick=contClick;
- el.innerHTML='<section class="card"><h2>Musobaqa</h2><p id="ctabs"></p><div id="cf"></div><div id="clist"></div></section>';
+ el.innerHTML=`<section class="card"><h2>Musobaqa</h2>
+ <div class="tc" style="align-items:stretch;text-align:left;margin:8px 0"><b style="font-size:18px">🔒 Maxfiy Musobaqaga kiriş</b><span style="display:flex;gap:8px;align-items:center"><input id="jc" data-raw inputmode="numeric" maxlength="6" placeholder="Musobaqa ID si (6 xonali son)" style="margin:0;flex:1"><button class="pri" data-a="jc" style="width:auto;padding:8px 18px;font-size:16px">Kiriş</button></span><span class="mut" id="jce"></span></div>
+ <div class="tc" style="align-items:stretch;text-align:left;margin:8px 0"><b style="font-size:18px">⚔ Maxfiy Bellaşuvga kiriş</b><span style="display:flex;gap:8px;align-items:center"><input id="jb" data-raw inputmode="numeric" maxlength="6" placeholder="Bellaşuv ID si (6 xonali son)" style="margin:0;flex:1"><button class="pri" data-a="jb" style="width:auto;padding:8px 18px;font-size:16px">Kiriş</button></span><span class="mut" id="jbe"></span></div>
+ <p id="ctabs"></p><div id="cf"></div><div id="clist"></div></section>`;
+ [['jc','contest'],['jb','battle']].forEach(([i,k])=>{const f=$('#'+i);f.oninput=()=>{f.value=f.value.replace(/\D/g,'').slice(0,6)};f.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();joinByCode(k)}}});
  if(CQ.list)drawList();else $('#clist').innerHTML='<p class="mut">Yuklanmoqda…</p>';
  listLoop();
 }
@@ -155,7 +165,7 @@ function listLoop(){
  const run=async()=>{
   if(t!==VT)return;
   const v=CQV;let j,err='';
-  try{j=await api('contests')}catch(e){err=e.message}
+  try{j=await api('contests',{ids:jids()})}catch(e){err=e.message}
   if(t!==VT)return;
   if(j){if(v===CQV){CQ={list:j.list,u:U?U.id:''};cSave();drawList();autoJoin()}}
   else if(!CQ.list)$('#clist').innerHTML=`<p class="mut">${esc(err)}</p>`;
@@ -167,7 +177,7 @@ function listLoop(){
 // Qatnaşuvçi ro'yxatda tursa va musobaqa boşlansa — özi ochiladi
 function autoJoin(){
  if(!U||curV!=='cont'||DV||($('#cf')&&$('#cf').innerHTML))return;
- const c=(CQ.list||[]).find(c=>c.state=='running'&&!own(c)&&!c.mine&&!MINE[c.id]&&!JOINED[c.id]&&c.startAt-now()>-6000);
+ const c=(CQ.list||[]).find(c=>c.state=='running'&&plays(c)&&!c.mine&&!MINE[c.id]&&!JOINED[c.id]&&c.startAt-now()>-6000);
  if(c)contOpen(c.id);
 }
 function contClick(e){
@@ -175,7 +185,12 @@ function contClick(e){
  const a=b.dataset.a,id=b.dataset.id;
  if(a=='t1'){CT='up';drawList()}
  else if(a=='t2'){CT='past';drawList()}
- else if(a=='new')newContest();
+ else if(a=='new')newContest('contest');
+ else if(a=='newb'){if(!U)login(()=>newContest('battle'));else newContest('battle')}
+ else if(a=='jc')joinByCode('contest');
+ else if(a=='jb')joinByCode('battle');
+ else if(a=='cpy'){try{navigator.clipboard.writeText(b.dataset.v);b.textContent='✔ Nusxalandi'}catch(x){}}
+ else if(a=='cfx')$('#cf').innerHTML='';
  else if(a=='open')contOpen(id);
  else if(a=='ap')approveContest(id);
  else if(a=='del')delContest(id);
@@ -206,22 +221,44 @@ function delContest(id){
  const it=L.splice(i,1)[0];CQV++;cSave();drawList();
  api('del',{id}).then(()=>{CQV++}).catch(x=>{CQ.list.push(it);CQ.list.sort((a,z)=>a.plan-z.plan);CQV++;cSave();drawList();alert(x.message)});
 }
-function newContest(){
- const f=$('#cf');if(f.innerHTML){f.innerHTML='';return}
- const d=new Date(Date.now()+36e5);d.setMinutes(0);
- f.innerHTML=`<div class="card" style="background:#f1faff;margin:10px 0"><label for="nTitle"><b>Musobaqa nomi (majburiy)</b></label><input id="nTitle" placeholder="Musobaqa nomi" style="width:100%"><p>Boşlanişi: <input type="datetime-local" id="np" value="${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:00"></p>${picker('n')}<button class="pri" id="ns">Saqlaş</button> <span class="mut" id="ne"></span></div>`;
+async function joinByCode(kind){
+ const inp=$(kind=='battle'?'#jb':'#jc'),msg=$(kind=='battle'?'#jbe':'#jce');if(!inp)return;
+ const code=inp.value.replace(/\D/g,'');
+ if(code.length<6){msg.textContent='ID 6 xonali son bölişi kerak';return}
+ msg.textContent='Kuting…';
+ try{
+  const j=await api('byCode',{code,kind});
+  jadd(j.c.id);
+  if(!cFind(j.c.id)){CQ.list=(CQ.list||[]).concat(j.c).sort((a,z)=>a.plan-z.plan);cSave()}
+  contOpen(j.c.id);   // boşlanişni kutadigan oyna
+ }catch(x){msg.textContent=x.message}
+}
+function newContest(kind){
+ kind=kind=='battle'?'battle':'contest';
+ if(kind=='contest'&&!isAdm())return;
+ const f=$('#cf');if(f.innerHTML&&f.dataset.k===kind&&$('#nTitle')){f.innerHTML='';return}
+ f.dataset.k=kind;
+ const d=new Date(Date.now()+36e5);d.setMinutes(0);const bt=kind=='battle';
+ f.innerHTML=`<div class="card" style="background:#f1faff;margin:10px 0"><h3 style="margin-top:0">${bt?'⚔ Yangi bellaşuv':'Yangi musobaqa'}</h3><label for="nTitle"><b>${bt?'Bellaşuv':'Musobaqa'} nomi (majburiy)</b></label><input id="nTitle" data-uz placeholder="${bt?'Bellaşuv':'Musobaqa'} nomi" style="width:100%">
+ ${bt?'<p class="mut">Bellaşuv maxfiy bölib, saqlaganingizdan söng unga ID beriladi. ID ni qatnaşuvçilarga yuboring — ular «Maxfiy Bellaşuvga kiriş» joyiga yozadi. Tasdiqlaganingizdan söng siz ham öynaysiz.</p>':`<p><b>Turi:</b> <label style="margin-right:12px"><input type="radio" name="nv" value="public" checked style="display:inline;width:auto;margin:0 4px 0 0">🌐 Ommaviy</label><label><input type="radio" name="nv" value="private" style="display:inline;width:auto;margin:0 4px 0 0">🔒 Maxfiy</label></p><p class="mut" id="nvh">Ommaviy: hamma körib, kirib öynay oladi.</p>`}
+ <p>Boşlanişi: <input type="datetime-local" id="np" value="${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:00"></p>${picker('n')}<button class="pri" id="ns">Saqlaş</button> <span class="mut" id="ne"></span></div>`;
  bindPicker('n');
+ if(!bt)f.querySelectorAll('input[name=nv]').forEach(r=>r.onchange=()=>{$('#nvh').textContent=r.value=='private'&&r.checked?'Maxfiy: saytda körinmaydi. Saqlaganingizdan söng ID beriladi — faqat ID bilan kirgan qatnaşuvçilar öynay oladi.':'Ommaviy: hamma körib, kirib öynay oladi.'});
  $('#ns').onclick=async()=>{const fl=$('#nf').files[0],b=$('#ns');let file;
   try{const title=clean($('#nTitle').value),text=pickText('n');
-   if(!title)throw new Error('Musobaqa nomini kiriting.');
-   if(text.length<20)throw new Error('Matn topilmadi yoki juda qisqa (kamida 20 belgi). PDF/DOCX matnini textarea ichida tekshiring.');
-   if(fl&&/\.(pdf|docx)$/i.test(fl.name)){if(fl.size>4e6)throw new Error('Fayl 4 MB dan oşmasin');
+   if(!title)throw new Error((bt?'Bellaşuv':'Musobaqa')+' nomini kiriting.');
+   if(text.length<20)throw new Error('Matn topilmadi yoki juda qisqa (kamida 20 belgi). PDF/DOCX matnini textarea ichida tekşiring.');
+   if(!bt&&fl&&/\.(pdf|docx)$/i.test(fl.name)){if(fl.size>4e6)throw new Error('Fayl 4 MB dan oşmasin');
     file={name:fl.name,mime:fl.type||'application/octet-stream',b64:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(fl)})}}
+   const vis=bt?'private':(f.querySelector('input[name=nv]:checked')||{}).value||'public';
    b.disabled=true;$('#ne').textContent='Saqlanmoqda…';
-   const j=await api('create',{title,text,plan:new Date($('#np').value).getTime(),dur:0,file});
-   if(j.c)CQ.list=(CQ.list||[]).concat(j.c).sort((a,z)=>a.plan-z.plan);
-   else{const r=await api('contests');CQ.list=r.list}
-   CQV++;cSave();$('#cf').innerHTML='';drawList()}
+   const j=await api('create',{kind,vis,title,text,plan:new Date($('#np').value).getTime(),dur:0,file});
+   if(j.c){CQ.list=(CQ.list||[]).concat(j.c).sort((a,z)=>a.plan-z.plan);if(j.c.code)jadd(j.c.id)}
+   else{const r=await api('contests',{ids:jids()});CQ.list=r.list}
+   CQV++;cSave();drawList();
+   if(j.c&&j.c.code){   // maxfiy: ID körsatiladi
+    f.innerHTML=`<div class="card" style="background:#f1faff;margin:10px 0;text-align:center"><p class="mut" style="margin:0">✅ ${bt?'Bellaşuv':'Maxfiy musobaqa'} saqlandi. ID si:</p><p style="font-size:40px;font-weight:800;letter-spacing:6px;margin:6px 0">${esc(j.c.code)}</p><p class="mut">Şu ID ni qatnaşuvçilarga yuboring. Ular Musobaqa bölimida yuqoridagi «${bt?'Maxfiy Bellaşuvga kiriş':'Maxfiy Musobaqaga kiriş'}» joyiga yozadi.</p><p><button data-a="cpy" data-v="${esc(j.c.code)}">📋 ID ni nusxalaş</button> <button data-a="cfx">Yopiş</button></p></div>`}
+   else f.innerHTML=''}
   catch(x){$('#ne').textContent=x.message;b.disabled=false}};
 }
 
@@ -234,18 +271,19 @@ function contOpen(id){
   if(VT!==t)return;const c=d.c;
   if(!c){setH('#dh','<h2>Yuklanmoqda…</h2>');return}
   const o=own(c),left=c.startAt?c.startAt-now():0,pre=c.state=='running'&&left>0;
-  setH('#dh',`<h2>${esc(c.title)}</h2><p class="mut">${dt(c.plan)}${c.fileName?' · 📎 '+esc(c.fileName):''}${o?' · Siz tashkilotçisiz':''}</p>`);
+  const bt=c.kind=='battle',pl=plays(c);
+  setH('#dh',`<h2>${esc(c.title)}</h2><p class="mut">${bt?'⚔ Bellaşuv · ':c.vis=='private'?'🔒 Maxfiy musobaqa · ':''}${dt(c.plan)}${c.fileName?' · 📎 '+esc(c.fileName):''}${o&&c.code?' · ID: <b>'+esc(c.code)+'</b>':''}${o?' · Siz tashkilotçisiz':''}</p>`);
   let b='';
   if(c.pending)b='<p class="big">⏳ Tasdiqlanmoqda…</p>';
   else if(c.state=='waiting'){
-   b=`<p class="big">Musobaqa soat <b>${dt(c.plan)}</b> da tashkilotçisi tasdiqlaganidan söng boşlanadi.</p>`;
-   b+=o?`<button class="pri" data-a="ap" data-id="${id}">✅ Tasdiqlaş va boşlaş</button><p class="mut">Siz tashkilotçisiz — musobaqada özingiz qatnaşa olmaysiz, natijalarni şu yerda körasiz.</p>`:'<p class="mut">Sahifada qoling — boşlanganda tovuş eşitiladi.</p>';
+   b=`<p class="big">${kindName(c)} soat <b>${dt(c.plan)}</b> da tashkilotçisi tasdiqlaganidan söng boşlanadi.</p>`;
+   b+=o?`<button class="pri" data-a="ap" data-id="${id}">✅ Tasdiqlaş va boşlaş</button><p class="mut">${bt?'Tasdiqlaganingizdan söng siz ham qatnaşuvçilar qatori öynaysiz.':'Siz tashkilotçisiz — musobaqada özingiz qatnaşa olmaysiz, natijalarni şu yerda körasiz.'}</p>`:'<p class="mut">⏳ Boşlanişni kutyapmiz. Sahifada qoling — boşlanganda tovuş eşitiladi va yozişni özi boşlaydi.</p>';
   }else if(c.state=='running'){
-   b=pre?'<p class="big">Boşlanişiga: <b id="cd"></b></p>':'<p class="big">Musobaqa davom etmoqda…</p>';
-   if(o)b+='<p class="mut">Siz tashkilotçisiz — musobaqada özingiz qatnaşa olmaysiz, natijalarni şu yerda kuzatib turing.</p>';
+   b=pre?'<p class="big">Boşlanişiga: <b id="cd"></b></p>':`<p class="big">${kindName(c)} davom etmoqda…</p>`;
+   if(!pl)b+='<p class="mut">Siz tashkilotçisiz — musobaqada özingiz qatnaşa olmaysiz, natijalarni şu yerda kuzatib turing.</p>';
    else if(U&&!d.mine&&!d.begun&&JOINED[id])b+=`<p><button class="pri" data-a="join" data-id="${id}">▶ Qatnaşiş</button></p>`;
    if(canManage(c))b+=`<p><button data-a="end" data-id="${id}">⏹ Tugatiş</button></p>`;
-  }else b='<p class="big">Musobaqa tugadi.</p>';
+  }else b=`<p class="big">${kindName(c)} tugadi.</p>`;
   if(!U&&c.state!='ended')b+=`<p><button class="pri" data-a="login" data-id="${id}">Qatnaşiş uçun kirish / röyhatdan ötiş</button></p>`;
   if(d.mine)b+='<p class="rs">✔ Natijangiz saqlangan.</p>';
   setH('#db',b);
@@ -264,7 +302,7 @@ function contOpen(id){
  };
  // Qatnaşuvçi: matn kelgan bölsa, aynan boşlanış vaqtida yozişni boşlaydi
  d.arm=()=>{
-  const c=d.c;if(!c||!U||own(c)||d.mine||d.begun||JOINED[id]||c.state!='running'||!d.text)return;
+  const c=d.c;if(!c||!U||!plays(c)||d.mine||d.begun||JOINED[id]||c.state!='running'||!d.text)return;
   const w=c.startAt-now();clearTimeout(d.goT);
   if(w<=30)go();else d.goT=setTimeout(go,w);
  };
@@ -284,7 +322,7 @@ function contOpen(id){
   d.draw();d.arm();
   let nx=3000;
   if(c.state=='ended')nx=12000;
-  else if(c.state=='running'){const w=c.startAt-now();nx=(w>0&&U&&!own(c)&&!d.mine&&!d.begun&&!JOINED[id]&&!d.text)?Math.max(400,w-3000+200):4000}
+  else if(c.state=='running'){const w=c.startAt-now();nx=(w>0&&U&&plays(c)&&!d.mine&&!d.begun&&!JOINED[id]&&!d.text)?Math.max(400,w-3000+200):4000}
   POLL=setTimeout(run,nx+Math.random()*300);
  };
  d.kick=()=>{clearTimeout(POLL);run()};
