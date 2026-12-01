@@ -191,6 +191,8 @@ GAMES.tiles=function(kn){
    burst(st,lane(k.ch),floor(),'#ff5a5f',10);pop(st,lane(k.ch),floor()-20,'−♥','#ff8a8e');
    if(lives<=0)finishGame(G,false);
   }
+  // Barça plitkalar tüşib bö'ldi (ba'zilari o'tkazib yuborilgan bö'lsa ham) va jon qolgan — öyin yutuq bilan tugaydi
+  if(!G.over&&sp>=N&&!live.length)finishGame(G,true);
  }
  function drw(X,W,H){
   sky(X,W,H,'#1b2850','#3d68b4');

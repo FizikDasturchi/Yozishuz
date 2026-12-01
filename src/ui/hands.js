@@ -66,11 +66,11 @@ function handsBuild(){
 function handsSet(tg){
  if(!FD.lp)return;
  const lo=tg?tg.toLowerCase():'',code=lo&&lo!==' '?codeOf[lo]:null,fo=code?fobj(code):null;
- HT={};HA={act:'',sft:''};
+ HT={};HA={act:'',sft:'',ctl:false};
  if(tg===' '){HT.rt=[SPACEC[0]+.1,SPACEC[1]+.1];HA.act='rt'}
  else if(fo){
   HA.act=fo[0];const c=KEYC[code];HT[fo[0]]=[c[0],c[1]+.22];
-  if(CTRLK[lo]){HA.sft=fo[0][0]=='l'?'rp':'lp';const s=CTRLC[HA.sft[0]];HT[HA.sft]=[s[0],s[1]+.22]}   // ö, ğ: kiçik barmoq Ctrl da
+  if(CTRLK[lo]){HA.ctl=true;HA.sft=fo[0][0]=='l'?'rp':'lp';const s=CTRLC[HA.sft[0]];HT[HA.sft]=[s[0],s[1]+.22]}   // ö, ğ: kiçik barmoq Ctrl da
   else if(tg!==lo){HA.sft=fo[0][0]=='l'?'rp':'lp';const s=SHIFTC[HA.sft[0]];HT[HA.sft]=[s[0],s[1]+.22]}
  }
  for(const id in FD){const f=FD[id];
@@ -102,7 +102,7 @@ function handsPress(){
 const S2=v=>v.toFixed(3);
 function drawFinger(f){
  const kx=f.kx,ky=f.ky,tx=f.cx,ty=f.cy+f.pulse*.16,dx=tx-kx,dy=ty-ky,L=Math.hypot(dx,dy)||1;
- const curl=Math.max(0,Math.min(.5,(f.L0-L)/f.L0)),wt=f.wt*(1+curl*.2),bd=f.bs*(.06+curl*.8);   // bükilsa uç sal yo'ğonlaşadi va egiladi
+ const curl=Math.max(0,Math.min(.5,(f.L0-L)/f.L0)),wt=f.wt*(1+curl*.2),bd=f.bs*(.06+curl*.3);   // bükilsa uç sal yo'ğonlaşadi va egiladi
  const qx=(kx+tx)/2-dy/L*bd,qy=(ky+ty)/2+dx/L*bd,N=8,A=[],B=[],M=[];
  for(let i=0;i<=N;i++){const t=i/N,u=1-t,x=u*u*kx+2*u*t*qx+t*t*tx,y=u*u*ky+2*u*t*qy+t*t*ty;
   let ex=2*u*(qx-kx)+2*t*(tx-qx),ey=2*u*(qy-ky)+2*t*(ty-qy);const e=Math.hypot(ex,ey)||1;ex/=e;ey/=e;
@@ -123,7 +123,7 @@ function handsStep(){
  // qöl (kaft) uzanayotgan barmoq tomon sal siljiydi. Qaytaradi: harakat davom etyaptimi
  let mv=false;
  const tg={l:[0,0],r:[0,0]};
- [[HA.act,1],[HA.sft,.5]].forEach(([id,w])=>{
+ [[HA.act,1],[HA.sft,HA.ctl?1.25:.6]].forEach(([id,w])=>{
   if(!id||!FD[id]||!HT[id])return;
   const f=FD[id],t=HT[id],k=(id[1]=='t'?.15:.32)*w;
   tg[id[0]]=[(t[0]-f.rx)*k*.8,(t[1]-f.ry)*k];
