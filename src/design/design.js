@@ -10,7 +10,7 @@ const css = `
 [hidden]{display:none!important}
 :root{color-scheme:light;--ink:#24384d;--mut:#62788d;--sky:#2aa8e8;--skyd:#1688c4;--sun:#ffc933;--sund:#e0a200;--bd:#d6e8f4;--ok:#2fae5f;--err:#ff5a5f;--cur:#cdeaff;--card:#fff;--skin:#f1c3a5}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font:17px/1.55 "Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;background:linear-gradient(180deg,#d4f0ff 0,#eef9ff 340px,#fff9ea 100%);min-height:100vh}
+body{margin:0;color:var(--ink);font:17px/1.55 "Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;background:linear-gradient(180deg,#d4f0ff 0,#eef9ff 340px,#fff9ea 100%);min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-wrap:break-word}
 main{max-width:960px;margin:0 auto;padding:16px 20px 48px}
 h2{margin:0 0 10px;font-size:22px}
 
@@ -170,7 +170,7 @@ td,th{padding:2px 12px;text-align:left}
 #nav button{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.65);box-shadow:none;padding:6px 22px;font-size:17px}
 #nav button:hover:not(:disabled){background:rgba(255,255,255,.32);border-color:#fff}
 #nav button.on,#nav button.on:hover:not(:disabled){background:#fff;color:var(--skyd);border-color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
-#nav{width:100%;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:7px;margin-left:0;flex:1;min-width:0}#nav button{white-space:nowrap;padding:6px 16px;font-size:16px}#au{display:flex;align-items:center;margin-left:auto!important;flex:none}#au .profile-trigger{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.65);box-shadow:none;padding:7px 14px;font-size:16px}#au .profile-trigger:hover{background:rgba(255,255,255,.32)}#dg{max-width:min(680px,95vw);width:100%;max-height:88vh;overflow:auto;border:2px solid var(--bd)}#dg input{font:inherit;padding:8px;margin:4px 0;border:2px solid var(--bd);border-radius:12px;display:block;width:100%;box-sizing:border-box}#profileList .tc{flex-wrap:wrap}#profileList .tc span:last-child{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}#profileUsers input{width:100%;padding:8px;border-radius:10px;border:2px solid var(--bd);font:inherit}#profileUsers h3{margin-top:8px}#profileUsers .sm{font-size:13px;padding:3px 9px}
+#nav{width:100%;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:7px;margin-left:0;flex:1;min-width:0}#nav button{white-space:nowrap;padding:6px 16px;font-size:16px}#au{display:flex;align-items:center;margin-left:auto!important;flex:none}#au .profile-trigger{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.65);box-shadow:none;padding:7px 14px;font-size:16px}#au .profile-trigger:hover{background:rgba(255,255,255,.32)}#dg{max-width:min(680px,95vw);width:100%;max-height:88vh;max-height:88dvh;overflow:auto;border:2px solid var(--bd)}#dg input{font:inherit;padding:8px;margin:4px 0;border:2px solid var(--bd);border-radius:12px;display:block;width:100%;box-sizing:border-box}#profileList .tc{flex-wrap:wrap}#profileList .tc span:last-child{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}#profileUsers input{width:100%;padding:8px;border-radius:10px;border:2px solid var(--bd);font:inherit}#profileUsers h3{margin-top:8px}#profileUsers .sm{font-size:13px;padding:3px 9px}
 /* Header login holatidan mustaqil: tor oynalarda bo‘limlar bir xil tartibda qatorma-qator joylashadi. */
 @media(max-width:960px){#hd .in{align-items:center;gap:8px}#nav{width:100%;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px;flex:0 1 100%;overflow:visible}#nav button{font-size:14px;padding:6px 10px;flex:0 0 auto}#au{margin-left:auto!important;flex:0 0 auto;max-width:100%}#au .profile-trigger{padding:5px 10px;font-size:14px;max-width:100%}#au .profile-trigger span{overflow-wrap:anywhere}}
 @media(max-width:520px){#nav button{padding:5px 8px;font-size:13px}#au{margin-left:0!important}#hd .in{padding-left:12px;padding-right:12px}}
@@ -264,6 +264,76 @@ html.lite{scroll-behavior:auto}
 .gd{font-size:14px;color:var(--mut);line-height:1.4;min-height:4.2em}
 .gc .tbest{min-height:0}
 
+
+/* ===== Har qanday qurilmaga moslaşuv ===== */
+button,a,summary,select{touch-action:manipulation}
+select,input,textarea{font:inherit;max-width:100%}
+img,canvas,svg{max-width:100%}
+#cont table,#usr table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#play,#res{-webkit-tap-highlight-color:transparent}
+#play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(max-width:700px){
+ main{padding:12px 12px 36px}
+ h2{font-size:20px}
+ .logo{font-size:26px}
+ #hd small{font-size:14px}
+ .pbar{flex-wrap:wrap;gap:5px;padding:8px 8px}
+ .pbar b{order:-1;flex:1 0 100%;font-size:17px}
+ .pbar button{padding:4px 9px;font-size:13px;min-height:34px}
+ .pbar #ex{margin-right:auto}
+ #txt{font-size:22px;line-height:1.9;padding:14px 16px;min-height:4.5em}
+ #txt.tk{font-size:clamp(20px,6vw,34px);padding:6px 12px}
+ #lv{gap:6px}#lv span{padding:2px 10px;font-size:14px}
+ .card{padding:16px}
+ .hero{gap:14px}
+ .kbx{font-size:48px;min-width:64px;padding:2px 14px}
+ .tst div{min-width:96px;padding:8px 12px}
+ .tst b{font-size:30px}
+ .gain{font-size:30px}
+ .stars span{font-size:48px}
+ .tcs{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .lt{flex-wrap:wrap}
+}
+@media(pointer:coarse){
+ button{min-height:40px}
+ #nav button{min-height:38px}
+ button.sm{min-height:36px}
+}
+
+/* ===== Ekrandagi klaviatura (telefon / planşet) ===== */
+:root{--kh:clamp(36px,min(11.5vw,9.5vh),56px);--vkH:calc(var(--kh)*4 + 40px + env(safe-area-inset-bottom,0px))}
+@supports(height:1dvh){:root{--kh:clamp(36px,min(11.5vw,9.5dvh),56px)}}
+#vk{display:none}
+html.vk #kbs{display:none!important}
+html.vk #play{padding-bottom:calc(var(--vkH) + 10px)}
+html.vk .toast{bottom:calc(var(--vkH) + 10px)}
+html.vk kbd{display:none}
+html.vk body{overscroll-behavior-y:contain}
+html.vk #vk{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#d3e7f5;border-top:3px solid var(--sky);box-shadow:0 -4px 14px rgba(36,56,77,.14);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#vkin{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.vkr{display:flex;gap:4px}
+.vkk,.vks{flex:var(--w,2) 1 0;min-width:0}
+.vkk{height:var(--kh);display:flex;align-items:center;justify-content:center;font:800 calc(var(--kh)*.44)/1 "Trebuchet MS","Segoe UI",system-ui,sans-serif;font-style:normal;color:var(--ink);background:#fff;border:2px solid var(--bd);border-radius:10px;box-shadow:0 3px 0 #b9d4e6;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.vkk.fn{background:#eaf4fb;font-size:calc(var(--kh)*.32)}
+.vkk.sp{font-size:calc(var(--kh)*.3);color:var(--mut);font-weight:600}
+.vkk.on{background:var(--sky);border-color:var(--skyd);color:#fff;box-shadow:0 3px 0 var(--skyd)}
+.vkk.dn{transform:translateY(2px);box-shadow:0 1px 0 #b9d4e6;background:#e4f4ff}
+.vkk.x{background:var(--sun);border-color:var(--sund);box-shadow:0 3px 0 var(--sund)}
+.vkk.x.dn{background:#ffdf73}
+@media(max-height:520px){
+ .pbar{margin:2px 0 6px;padding:5px 10px}
+ .pbar b{flex:1;order:0;font-size:16px}
+ html.vk #txt{min-height:0;font-size:20px;line-height:1.7;padding:8px 14px}
+ html.vk #lv{margin:6px 0 2px}
+ html.vk #hint{display:none}
+ main{padding-top:6px}
+}
+
+/* Maxsus harflar paneli (sensorli qurilmalarda matn maydoni tagida) */
+#uzb{position:fixed;left:0;right:0;bottom:0;z-index:2147483647;display:flex;gap:6px;justify-content:center;padding:6px 8px;background:#d3e7f5;border-top:3px solid var(--sky)}
+#uzb[hidden]{display:none}
+#uzb button{min-width:48px;height:42px;padding:0 10px;font-size:22px;line-height:1;border-radius:10px;touch-action:manipulation}
+#uzb.up button[data-c="⇧"]{background:var(--sky);color:#fff;border-color:var(--skyd)}
 `;
 const st = document.createElement('style');
 st.id = 'yz-design';

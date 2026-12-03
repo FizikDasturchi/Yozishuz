@@ -11,20 +11,21 @@ const GOAL=900;      // kunlik maqsad (soniya)
 const KEY='yozish.v3';
 const TH=[0,500,1100,1700,2200]; // nihol bosqiçlari
 
-// [ ] ; ' — öz belgisi bilan qoladi (matnda kerak bölişi mumkin). Faqat \ tugmasi tutuq (ʼ) uçun.
+// ; ' — öz belgisi bilan qoladi. [ → ö, ] → ğ, \ → tutuq (ʼ). Format: [belgi, Shift bilan belgi, tugmadagi yozuv]
 const KEYMAP={
+ BracketLeft:['[','{','ö'],
+ BracketRight:[']','}','ğ'],
  Backslash:['\\','|','ʼ']
 };
-// Yangi harflar mavjud tugmalarda yoziladi: W → ş, C → ç, Ctrl+O → ö, Ctrl+G → ğ (Shift bilan — bosh harf)
-const NEWKEY={'ş':'KeyW','ç':'KeyC','ö':'KeyO','ğ':'KeyG'};
-const CTRLK={'ö':1,'ğ':1};   // Ctrl bilan yoziladiganlar
+// Yangi harflar: W → ş, C → ç, [ → ö, ] → ğ (Shift bilan — bosh harf). Ö va Ğ KEYMAP orqali (labeli bo'yicha) topiladi.
+const NEWKEY={'ş':'KeyW','ç':'KeyC'};
 const ROWS=[
  ['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'],
  ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote'],
  ['KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash']
 ];
-// Ingliz klaviaturasida yangi harf qanday yoziladi: [oldingi tugma, tugma]. [ ] ; ' \ öz vazifasida qoladi.
-const ALT={'ö':['Ctrl','O'],'ğ':['Ctrl','G'],'ş':['','W'],'ç':['','C'],'ʼ':['',"'"]};
+// Ingliz klaviaturasida yangi harf qanday yoziladi: [oldingi tugma, tugma]. ; ' öz vazifasida qoladi.
+const ALT={'ö':['','['],'ğ':['',']'],'ş':['','W'],'ç':['','C'],'ʼ':['',"'"]};
 const PL={Semicolon:';',Quote:"'",BracketLeft:'[',BracketRight:']',Comma:',',Period:'.',Slash:'/'};
 const lab=c=>KEYMAP[c]?KEYMAP[c][2]:c.startsWith('Key')?c[3].toLowerCase():PL[c];
 const cap=c=>KEYMAP[c]?KEYMAP[c][0].toUpperCase():lab(c).toUpperCase();

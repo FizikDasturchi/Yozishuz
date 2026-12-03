@@ -50,7 +50,7 @@ function profilePanel(){
 async function loadProfileUsers(){
  const box=$('#profileUsers');if(!box)return;let j;try{j=await api('users')}catch(e){box.innerHTML=`<p class="mut">${esc(e.message)}</p>`;return}
  const main=U.role=='main',rl={main:'Asosiy admin',admin:'Admin',user:'Foydalanuvçi'};
- box.innerHTML=`<h3>Foydalanuvçilar (${j.list.length})</h3><input id="profileSearch" placeholder="Foydalanuvchini qidiriş…"><div id="profileList" style="max-height:280px;overflow:auto"></div>`;
+ box.innerHTML=`<h3>Foydalanuvçilar (${j.list.length})</h3><input id="profileSearch" data-uz placeholder="Foydalanuvchini qidiriş…"><div id="profileList" style="max-height:280px;overflow:auto"></div>`;
  const draw=()=>{$('#profileList').innerHTML=j.list.filter(x=>x.name.toLowerCase().includes($('#profileSearch').value.toLowerCase())).map(x=>`<div class="tc" style="display:flex;flex-direction:row;justify-content:space-between;text-align:left;margin:6px 0"><span><b>${esc(x.name)}</b><br><small>${rl[x.role]}</small></span><span>${main&&x.role!='main'?`${x.role=='user'?`<button class="sm" data-r="admin" data-i="${x.id}">Admin qiliş</button>`:`<button class="sm" data-r="user" data-i="${x.id}">Adminlikdan çetlatiş</button>`} <button class="sm" data-x="${x.id}">🗑 Öçiriş</button>`:''}</span></div>`).join('')||'<p>Topilmadi.</p>'};draw();$('#profileSearch').oninput=draw;
  $('#profileList').onclick=async e=>{const b=e.target.closest('[data-r],[data-x]');if(!b)return;b.disabled=true;try{if(b.dataset.r)await api('setRole',{id:b.dataset.i,role:b.dataset.r});else if(confirm('Bu foydalanuvchi va uning natijalarini öçirish?'))await api('deleteUser',{id:b.dataset.x});else b.disabled=false;loadProfileUsers()}catch(x){alert(x.message);b.disabled=false}};
 }

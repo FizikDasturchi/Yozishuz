@@ -16,7 +16,7 @@ function setLite(v,remember){
  LITE=!!v;document.documentElement.classList.toggle('lite',LITE);
  try{if(remember)localStorage.setItem('yozish.lite',LITE?'1':'0')}catch(e){}
  const b=$('#lt');if(b)b.textContent='Yengil '+(LITE?'✓':'✗');
- const h=$('#hsv');if(h&&!$('#pr').hidden){const hide=!!(CL&&CL.test);h.style.display=hide?'none':'';}
+ const h=$('#hsv');if(h&&!$('#pr').hidden){const hide=!!(CL&&CL.test)||VK.on;h.style.display=hide?'none':'';}
  if(typeof handsStart==='function')handsStart();
 }
 $('#lt').onclick=()=>setLite(!LITE,true);
@@ -24,6 +24,7 @@ setLite(LITE,false);
 let V0='home';try{V0=sessionStorage.getItem('yozish.v')||'home'}catch(e){}   // yangilashdan oldingi bölim
 try{history.scrollRestoration='manual'}catch(e){}
 handsBuild();
+vkInit();
 home();
 if(V0!=='home'&&['tests','games','add','cont','usr'].includes(V0))navTo(V0);
 authUI();

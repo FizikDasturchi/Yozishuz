@@ -484,7 +484,7 @@ GAMES.chain=function(){
   const bwid=Math.min(W-40,420);rr(X,ix,iy+68,bwid,10,5);X.fillStyle='#d6e8f4';X.fill();
   const fr=Math.max(0,tl/TL);if(fr>0){rr(X,ix,iy+68,Math.max(10,bwid*fr),10,5);X.fillStyle=fr>.4?'#2fae5f':fr>.18?'#ffc933':'#ff5a5f';X.fill()}
   X.font=`700 15px ${SANS}`;X.fillStyle=msgT>0?'#e0453f':'#62788d';
-  X.fillText(msgT>0?msg:!go?'Yozişni boşlang — vaqt hisoblanadi! (ENTER — jönatiş)':hint?`Yordam: «${hint}…» bilan boşlanadigan söz bor`:'ENTER — sözni jönatiş · Backspace — öçiriş',W/2,iy+100);
+  X.fillText(msgT>0?msg:!go?'Yozişni boşlang — vaqt hisoblanadi! ('+(VK.on?'↵':'ENTER')+' — jönatiş)':hint?`Yordam: «${hint}…» bilan boşlanadigan söz bor`:(VK.on?'↵ — sözni jönatiş · ⌫ — öçiriş':'ENTER — sözni jönatiş · Backspace — öçiriş'),W/2,iy+100);
   for(const p of pops){X.globalAlpha=clamp(p.l/.4,0,1);X.font=`900 24px ${SANS}`;X.fillStyle='#2fae5f';X.fillText(p.t,p.x,p.y-(1-p.l/.9)*40);X.globalAlpha=1}
   hud(X,W,lives,LV,(chain.length-1)/GOAL,(chain.length-1)+' / '+GOAL);
  }

@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>yozish.uz - Yangi Alifboda tez yozişni örganamiz</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -25,8 +25,8 @@
  <div id="units"></div>
  <details><summary>Yangi harflar klaviaturada</summary>
  <table><tr><th>Harf</th><th>Ingliz klaviaturasida</th></tr>
- <tr><td>Ö ö</td><td>Ctrl + O</td></tr><tr><td>Ğ ğ</td><td>Ctrl + G</td></tr><tr><td>Ş ş</td><td>W</td></tr><tr><td>Ç ç</td><td>C</td></tr><tr><td>ʼ (tutuq)</td><td>' (apostrof) yoki \</td></tr></table>
- <p class="mut">Bosh harf — Shift bilan (masalan, Ctrl + Shift + O — Ö, Shift + W — Ş). Kompyuteringizda özbek yoki turk klaviatura tartibi qöşilgan bölsa — ş, ç, ö, ğ ni özingizning tugmalaringiz bilan yozing, sayt ularni töğridan-töğri qabul qiladi (Word va boşqa dasturlardagidek). <b>[ ] ; ' \ va : { } " |</b> belgilari öz vazifasida qoladi — matnda kerak bölsa, ularning özi yoziladi. W va C özbek alifbosida yöq, şuning uçun maşqda W — ş, C — ç deb qabul qilinadi (matnda aynan w yoki c kelsa, özi yoziladi). Tutuq (ʼ) matnda kelganda apostrof tugmasi uni yozadi; boşqa joyda apostrofning özi yoziladi.</p></details>
+ <tr><td>Ö ö</td><td>[</td></tr><tr><td>Ğ ğ</td><td>]</td></tr><tr><td>Ş ş</td><td>W</td></tr><tr><td>Ç ç</td><td>C</td></tr><tr><td>ʼ (tutuq)</td><td>' (apostrof) yoki \</td></tr></table>
+ <p class="mut">Bosh harf — Shift bilan (masalan, Shift + [ — Ö, Shift + W — Ş). Kompyuteringizda özbek yoki turk klaviatura tartibi qöşilgan bölsa — ş, ç, ö, ğ ni özingizning tugmalaringiz bilan yozing, sayt ularni töğridan-töğri qabul qiladi (Word va boşqa dasturlardagidek). <b>; ' \ va : " |</b> belgilari öz vazifasida qoladi — matnda kerak bölsa, ularning özi yoziladi. W, C, [ va ] özbek alifbosida harf emas, şuning uçun maşqda W — ş, C — ç, [ — ö, ] — ğ deb qabul qilinadi (matnda aynan şu belgi kelsa, özi yoziladi). <b>Telefon va planşetda</b> ekrandagi maxsus klaviatura çiqadi: w örnida ş, c örnida ç, p ning öngida ö, l ning yonida ğ bor. Tutuq (ʼ) matnda kelganda apostrof tugmasi uni yozadi; boşqa joyda apostrofning özi yoziladi.</p></details>
  <details><summary>Ustoz uçun: matn konvertori va söz banki</summary>
  <textarea id="ci" placeholder="Eski lotin matnini qöying: o‘zbek, g‘alaba, shahar, choy..."></textarea>
  <button class="sm" id="cb">Konvertlaş</button> <button class="sm" id="wb">Sözlar röyxati</button> <button class="sm" id="sb">Bankka qöşiş</button> <span id="bn"></span>
@@ -47,7 +47,7 @@
 <dialog id="dg" class="card"></dialog>
 
 <div id="pr" hidden>
- <div class="pbar"><button id="ex">« Darslar</button><b id="pt"></b><button id="rd">Qayta</button><button id="lt" title="Zaif kompyuter / telefonda qotişni kamaytiradi">Yengil ✗</button><button id="sn">Tovuş ✓</button></div>
+ <div class="pbar"><button id="ex">« Darslar</button><b id="pt"></b><button id="rd">Qayta</button><button id="lt" title="Zaif kompyuter / telefonda qotişni kamaytiradi">Yengil ✗</button><button id="vkb" hidden title="Ekrandagi klaviaturani yoqiş / öçiriş">⌨ ✓</button><button id="sn">Tovuş ✓</button></div>
  <div class="sg" id="sg"></div>
  <div id="play">
   <div id="fc" class="card" hidden></div>
@@ -58,6 +58,7 @@
    <svg id="hsv" viewBox="0 0 15 8.2" preserveAspectRatio="none" aria-hidden="true"></svg>
    <div class="kbsp"></div>
   </div>
+  <div id="vk" aria-label="Ekrandagi klaviatura"><div id="vkin"></div></div>
  </div>
  <div id="res" class="card" hidden></div>
 </div>
@@ -107,6 +108,7 @@
 <script src="src/data/ogwords.js"></script>
 <script src="src/audio/sounds.js"></script>
 <script src="src/ui/keyboard.js"></script>
+<script src="src/ui/vkeys.js"></script>
 <script src="src/ui/hands.js"></script>
 <script src="src/ui/games.js"></script>
 <script src="src/ui/ogames.js"></script>

@@ -84,7 +84,7 @@ function gItems(kn,n){
 /* ---------- umumiy: canvas, sikl, zarralar, e'lon ---------- */
 function gStage(){
  const gm=$('#gm');gm.innerHTML='';
- const H=clamp(Math.round(innerHeight*.44),270,400);
+ const vkh=VK.on?(document.getElementById('vk').offsetHeight||190):0,H=VK.on?clamp(Math.round((innerHeight-vkh)*.5),150,360):clamp(Math.round(innerHeight*.44),270,400);
  const cv=document.createElement('canvas');cv.style.height=H+'px';gm.appendChild(cv);
  const X=cv.getContext('2d'),st={cv,X,W:0,H,fx:[],tx:[],dq:LITE?1:Math.min(1.5,window.devicePixelRatio||1)};
  const fit=()=>{const d=st.dq,W=gm.clientWidth||900;st.W=W;cv.width=Math.round(W*d);cv.height=Math.round(H*d);X.setTransform(d,0,0,d,0,0)};

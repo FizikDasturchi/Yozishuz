@@ -4,67 +4,70 @@
    Öyin tugagan paytda (e'lon körinib turganda) ENTER natijani kutmay şuni darhol bajaradi.
    Depends: config.js, stats.js, sounds.js, hands.js, screens.js
    ============================================================ */
-// Qoida: [ ] ; ' \ va Shift bilan { } : " | — ÖZ VAZIFASIDA qoladi (belgining özi yoziladi), çunki matnda ular ham kerak bölişi mumkin.
+// Qoida: ; ' : " va \ öz vazifasida qoladi (belgining özi yoziladi), çunki matnda ular ham kerak bölişi mumkin.
 // Yangi harflar (ş ç ö ğ ʼ) şunday yoziladi:
 //  1) Kompyuterida özbek/turk klaviatura bölsa — tizim harfning özini beradi (e.key = 'ş', 'ö' ...) va u töğridan-töğri qabul qilinadi.
-//  2) Ingliz klaviaturasida:  Ctrl+O → ö,  Ctrl+G → ğ,  W → ş,  C → ç   (Shift bilan — bosh harf).
-//     W va C özbek alifbosida yöq: matnda aynan w yoki c kelsa, özi yoziladi.
+//  2) Ingliz klaviaturasida:  [ → ö,  ] → ğ,  W → ş,  C → ç   (Shift bilan — bosh harf: { } W C).
+//     W, C, [ va ] özbek alifbosida harf emas: matnda aynan şu belgi kelsa, özi yoziladi.
 //  3) Tutuq (ʼ): apostrof tugmasi (') yoki \ — faqat matnda tutuq kelganda tutuq deb hisoblanadi, boşqa joyda ' ning özi yoziladi.
+//  4) Telefon / planşetda: ekrandagi klaviatura (vkeys.js) — u ham şu yerdagi doChar / doEnter / doBack ni çaqiradi.
+const APOS="'`´‘’ʻʼ";
+const NEWCH={w:'ş',W:'Ş',c:'ç',C:'Ç','[':'ö','{':'Ö',']':'ğ','}':'Ğ'};
 function curTarget(){
  try{return S.gm?(S.game?S.game.target():''):S.find?(S.found?'':S.fc):(S.text||'')[S.i]||''}catch(x){return ''}
 }
 function charOf(e){
+ if(e.ctrlKey||e.metaKey||e.altKey)return null;
  const k=e.key;
- if(e.ctrlKey||e.metaKey||e.altKey){
-  if((e.ctrlKey||e.metaKey)&&!e.altKey){
-   if(e.code==='KeyO')return e.shiftKey?'Ö':'ö';
-   if(e.code==='KeyG')return e.shiftKey?'Ğ':'ğ';
-  }
-  return null;
- }
- if(k.length===1&&'şçöğŞÇÖĞ'.includes(k))return k;
-  if(k.length===1&&'wWcC'.includes(k)){
+ if(!k||k.length!==1)return null;
+ if('şçöğŞÇÖĞ'.includes(k))return k;
+ if(NEWCH[k]){
   const tg=curTarget();
-  if(tg&&tg.toLowerCase()===k.toLowerCase())return k;   // matnda aynan w/c bölsa — özini yozamiz
-  return k==='w'?'ş':k==='W'?'Ş':k==='c'?'ç':'Ç';
+  return tg===k?k:NEWCH[k];   // matnda aynan şu belgi bölsa — özini yozamiz
  }
- if(k.length!==1)return null;
  // Tutuq: matnda ʼ (yoki apostrof) kelsa — apostrof tugmalari (' ` ´ ‘ ’ ʻ ʼ) va \ shuni yozadi. Boşqa joyda — belgining özi.
- if("'`´‘’ʻʼ".includes(k)||(e.code==='Backslash'&&k==='\\')){
+ if(APOS.includes(k)||(e.code==='Backslash'&&k==='\\')){
   const tg=curTarget();
-  if(tg&&"'`´‘’ʻʼ".includes(tg))return tg;
+  if(tg&&APOS.includes(tg))return tg;
  }
- return k;   // [ ] ; ' \ { } : " | va boşqalar — öz holicha
+ return k;
+}
+// Umumiy amallar (jismoniy va ekrandagi klaviatura uçun bir xil)
+function doEnter(){
+ const now=Date.now();
+ if(!$('#res').hidden){
+  if(now-S.resAt<800)return;   // yulduz va ballarni körişga ulgurişi uçun / tasodifiy qo'şa bosişdan saqlaş
+  const b=$('#go');if(b&&!b.disabled)b.click();
+ }else if(S.gm&&S.ending&&!S.done){
+  if(now-S.endAt<350)return;
+  finish();   // faqat natija oynasini körsatadi (yulduz va ballar körinadi); keyingisiga — yana ENTER
+ }else if(S.gm&&S.game&&S.game.enter&&!S.done){S.game.enter(now)   // Öyinlar: so'z topiş / zanjir — ENTER öyinning özida
+ }else if(S.find&&S.found){const b=$('#fgo');if(b)b.click()
+ }else if(S.tk&&!S.done&&!S.gm&&!S.find){typeKey('\u21b5',now)}   // 10 belgi: Enter — satr oxiridagi belgi (↵)
+}
+function doBack(){
+ if(S.gm){if(S.game&&S.game.back&&!S.done&&!S.game.over)S.game.back();return}
+ if(S.done||S.find||S.i<=0)return;
+ S.i--;S.wr.delete(S.i);paint();
+}
+function doChar(c){
+ if(S.done||(S.find&&S.found))return;
+ const now=Date.now();
+ if(S.gm){gameKey(c,now);return}
+ typeKey(c,now);
 }
 addEventListener('keydown',e=>{
  if(e.target.tagName=='TEXTAREA'||$('#pr').hidden)return;
+ if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&typeof vkHardware==='function')vkHardware();   // jismoniy klaviatura aniqlandi
  if(e.key=='Escape'){exit();return}
- if(e.key=='Enter'){
-  e.preventDefault();if(e.repeat)return;
-  const now=Date.now();
-  if(!$('#res').hidden){
-   if(now-S.resAt<800)return;   // yulduz va ballarni körişga ulgurişi uçun / tasodifiy qo'şa bosişdan saqlaş
-   const b=$('#go');if(b&&!b.disabled)b.click();
-  }else if(S.gm&&S.ending&&!S.done){
-   if(now-S.endAt<350)return;
-   finish();   // faqat natija oynasini körsatadi (yulduz va ballar körinadi); keyingisiga — yana ENTER
-  }else if(S.gm&&S.game&&S.game.enter&&!S.done){S.game.enter(now)   // Öyinlar: so'z topiş / zanjir — ENTER öyinning özida
-  }else if(S.find&&S.found){const b=$('#fgo');if(b)b.click()
-  }else if(S.tk&&!S.done&&!S.gm&&!S.find){typeKey('\u21b5',now)}   // 10 belgi: Enter — satr oxiridagi belgi (↵)
-  return}
- if(e.key=='Backspace'){
-  e.preventDefault();
-  if(S.gm){if(S.game&&S.game.back&&!S.done&&!S.game.over)S.game.back();return}
-  if(S.done||S.find||S.i<=0)return;
-  S.i--;S.wr.delete(S.i);paint();return}
+ if(e.key=='Enter'){e.preventDefault();if(e.repeat)return;doEnter();return}
+ if(e.key=='Backspace'){e.preventDefault();doBack();return}
  if(S.done||(S.find&&S.found))return;
  const c=charOf(e);if(c===null)return;
  e.preventDefault();
  // Tugmani bosib turişda (key repeat) takroriy hodisalar tezlikni sun'iy oşirmasligi uçun rad etiladi
  if(e.repeat)return;
- const now=Date.now();
- if(S.gm){gameKey(c,now);return}
- typeKey(c,now);
+ doChar(c);
 });
 
 // Bitta belgi yozildi (oddiy matn, topiş ekrani, sinov va 10 belgi uçun umumiy)
@@ -92,7 +95,7 @@ function gameKey(c,now){
  const g=S.game;if(!g||g.over)return;
  const tg=g.target(),r=g.key(c);
  if(r===-1)return;
- if(!tg){kbSet(c);handsTouch(c)}   // nishonsiz öyinlarda (zanjir va h.k.) qöl va klaviatura bosilgan harfni kuzatadi
+ if(!tg&&!(typeof VK!=='undefined'&&VK.on)){kbSet(c);handsTouch(c)}   // nishonsiz öyinlarda (zanjir va h.k.) qöl va klaviatura bosilgan harfni kuzatadi
  if(!S.t0){S.t0=now;S.tl=now}
  S.tot++;
  if(tg&&tg!==' '){const k=tg.toLowerCase(),v=P.keys[k]=P.keys[k]||{t:0,e:0};v.t++;if(r===0)v.e++}
@@ -106,24 +109,57 @@ addEventListener('keyup',e=>{
  clickUp();
 });
 
-// Matn kiritiş maydonlarida (login, nom, ID va h.k.): Ctrl+O → ö, Ctrl+G → ğ.
-// W → ş va C → ç faqat data-uz belgisi bor maydonlarda (ism, familiya, nom) — boşqa joylarda (parol, ID, eski lotin matni) özgarmaydi.
+// Matn kiritiş maydonlarida: faqat data-uz belgisi bor maydonlarda (ism, familiya, nom) —
+// W → ş, C → ç, [ → ö, ] → ğ (Shift bilan — bosh harf). Boşqa joylarda (parol, ID, matn) belgilar özgarmaydi.
+// Telefon / planşetda tizim klaviaturasi tugma hodisalarini bermaydi, şuning uçun 'input' hodisasida w/c almaştiriladi
+// va maydon tagida ş ç ö ğ ʼ tugmalari çiqadi (uzbar).
 function insertAtCaret(t,ch){
  t.focus();
  let ok=false;try{ok=document.execCommand('insertText',false,ch)}catch(x){}
  if(!ok){const a=t.selectionStart,b=t.selectionEnd;t.setRangeText(ch,a,b,'end');t.dispatchEvent(new Event('input',{bubbles:true}))}
 }
+const isTextField=t=>t&&t.tagName&&(t.tagName=='TEXTAREA'||(t.tagName=='INPUT'&&/^(text|search)$/.test(t.type||'text')&&!t.hasAttribute('data-raw')));
 addEventListener('keydown',e=>{
- const t=e.target;if(!t||!t.tagName)return;
- const isTxt=t.tagName=='TEXTAREA'||(t.tagName=='INPUT'&&/^(text|search)$/.test(t.type||'text'));
- if(!isTxt||!$('#pr').hidden)return;
- let ch=null;
- if((e.ctrlKey||e.metaKey)&&!e.altKey){
-  if(e.code==='KeyO')ch=e.shiftKey?'Ö':'ö';
-  else if(e.code==='KeyG')ch=e.shiftKey?'Ğ':'ğ';
- }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&t.hasAttribute('data-uz')&&e.key.length===1){
-  const m={w:'ş',W:'Ş',c:'ç',C:'Ç'};if(m[e.key])ch=m[e.key];
- }
- if(ch===null)return;
+ const t=e.target;
+ if(!isTextField(t)||!$('#pr').hidden||!t.hasAttribute('data-uz'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey||!e.key||e.key.length!==1)return;
+ const ch=NEWCH[e.key];if(!ch)return;
  e.preventDefault();insertAtCaret(t,ch);
 });
+function uzFix(t){
+ if(!t||!t.hasAttribute||!t.hasAttribute('data-uz'))return;
+ const v=t.value,n=v.replace(/w/g,'ş').replace(/W/g,'Ş').replace(/c/g,'ç').replace(/C/g,'Ç');
+ if(n!==v){const a=t.selectionStart,b=t.selectionEnd;t.value=n;try{t.setSelectionRange(a,b)}catch(x){}}
+}
+addEventListener('input',e=>{if(!e.isComposing)uzFix(e.target)});
+addEventListener('compositionend',e=>uzFix(e.target));
+
+// Maxsus harflar paneli (faqat sensorli qurilmalarda, matn maydoni faol bölganda)
+(()=>{
+ const coarse=window.matchMedia?matchMedia('(pointer: coarse)'):{matches:false};
+ const bar=document.createElement('div');bar.id='uzb';bar.hidden=true;
+ bar.innerHTML=['⇧','ş','ç','ö','ğ','ʼ'].map(c=>`<button type="button" tabindex="-1" data-c="${c}">${c}</button>`).join('');
+ let cur=null,up=false,ht=0;
+ const place=()=>{const v=window.visualViewport;bar.style.bottom=v?Math.max(0,innerHeight-v.height-v.offsetTop)+'px':'0px'};
+ const show=t=>{
+  clearTimeout(ht);cur=t;
+  const host=$('#dg')&&$('#dg').open&&$('#dg').contains(t)?$('#dg'):document.body;
+  if(bar.parentNode!==host)host.appendChild(bar);
+  bar.hidden=false;place();
+ };
+ const hide=()=>{ht=setTimeout(()=>{bar.hidden=true;cur=null},180)};
+ addEventListener('focusin',e=>{const t=e.target;if(isTextField(t)&&coarse.matches&&$('#pr').hidden)show(t);else if(!bar.contains(t))hide()});
+ addEventListener('focusout',e=>{if(isTextField(e.target))hide()});
+ if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
+ bar.addEventListener('pointerdown',e=>{
+  e.preventDefault();   // maydon fokusni yöqotmasin
+  const b=e.target.closest('button');if(!b||!cur)return;
+  if(b.dataset.c==='⇧'){up=!up;bar.classList.toggle('up',up);return}
+  let ch=b.dataset.c;
+  const before=cur.value.slice(0,cur.selectionStart||0);
+  const wordStart=cur.hasAttribute('data-uz')&&(!before||/\s$/.test(before));
+  if((up||wordStart)&&ch!=='ʼ')ch=ch.toUpperCase();
+  if(up){up=false;bar.classList.remove('up')}
+  insertAtCaret(cur,ch);
+ });
+})();

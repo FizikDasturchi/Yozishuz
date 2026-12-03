@@ -91,9 +91,10 @@ function start(){
  if(!S.find&&!S.gm)S.text=gen();
  $('#res').hidden=true;$('#res').innerHTML='';$('#play').hidden=false;
  $('#gm').hidden=!S.gm;$('#gm').innerHTML='';
- $('#hsv').style.display=CL.test?'none':'';
+ $('#hsv').style.display=(CL.test||VK.on)?'none':'';
 
- $('#kbs').hidden=!!CL.test;$('#hint').innerHTML='';   // sinovda klaviatura va qöllar körsatilmaydi
+ $('#kbs').hidden=!!CL.test||VK.on;$('#hint').innerHTML='';   // sinovda va telefon/planşetda çizma klaviatura hamda qöllar körsatilmaydi
+ vkReset(S.tk?'sym':'abc');   // sinovda klaviatura va qöllar körsatilmaydi
  $('#ex').textContent=CL.test?(CL.back?'« Orqaga':'« Sinov'):CL.og?'« Öyinlar':CL.cs?'« Musobaqa':'« Darslar';
  $('#txt').className=S.tk?'tk':'';   // öyinda (va yengil rejimda) qöllar çizilmaydi — yengil va silliq işlaydi
  $('#pt').textContent=CL.t;
@@ -114,7 +115,7 @@ function paint(){
  }else if(S.find){
   const c=S.fc,fg=fing(codeOf[c.toLowerCase()]),up=c!==c.toLowerCase();
   $('#fc').innerHTML=S.found
-   ?`<h2>Topdingiz! 🎉</h2><p>Bu <span class="kbx sm">${c}</span> tugmasi qayerdaligini eslab qoling, endi uni maşq qilamiz!</p><p class="mut">Davom etiş uçun <b>ENTER</b> bosing</p><button class="pri" id="fgo">Davom etiş</button>`
+   ?`<h2>Topdingiz! 🎉</h2><p>Bu <span class="kbx sm">${c}</span> tugmasi qayerdaligini eslab qoling, endi uni maşq qilamiz!</p><p class="mut">Davom etiş uçun <b>${VK.on?'tugmani':'ENTER ni'}</b> bosing</p><button class="pri" id="fgo">Davom etiş</button>`
    :`<p>Salom! ${up?'<b>Shift</b> va ':''}<b>${fg}</b> bilan:</p><div class="big">Quyidagi tugmani bosing: <span class="kbx ${S.bad?'bad':''}">${c}</span></div>`;
   if(S.found)$('#fgo').onclick=adv;
  }else{
@@ -133,6 +134,8 @@ function paint(){
  // Klaviatura va qöllar faqat kerakli belgi özgarganda yangilanadi (har bosişda butun klaviatura qayta qurilmaydi)
  if(!CL.test&&(tg!==S.tg||S.find)){
   S.tg=tg;
+  if(VK.on){vkTarget(tg);$('#hint').innerHTML=''}
+  else{
   kbSet(tg);
   handsSet(tg);
   let h='';
@@ -141,6 +144,7 @@ function paint(){
     h=`<b>${tg}</b> — ingliz klaviaturasida <b>${keys}</b>`+(lo=='ʼ'?' yoki <b>\\</b>':'')+(lo=='ʼ'?'':` · <span class="mut">özbek/turk klaviaturada ${tg} tugmasi</span>`)}
    else h=`<b>${tg}</b> — `+(c?`<b>${cap(c)}</b> tugmasi`:'belgi')+(c&&up?' + Shift':'')+(c?` · <span class="mut">${fing(c)}</span>`:'')}}
   $('#hint').innerHTML=h;
+  }
  }
 }
 
