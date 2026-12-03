@@ -70,20 +70,8 @@ function vkBuild(){
  VK.els=[...box.querySelectorAll('.vkk')];
  vkMark();
 }
-// Nishon tugmani belgilash (sinovda — belgilanmaydi)
-function vkMark(){
- const loc=(VK.tg&&!(typeof CL!=='undefined'&&CL&&CL.test))?vkLoc(VK.tg):null;
- VK.els.forEach(el=>{
-  let x=false;
-  if(loc){
-   if(loc.a)x=el.dataset.a===loc.a;
-   else if(el.dataset.a==='shift')x=!!loc.shift&&!VK.shift&&loc.layer===VK.layer;
-   else if(loc.c===' ')x=el.dataset.c===' ';
-   else x=loc.layer===VK.layer&&el.dataset.c===loc.c&&(!loc.shift||VK.shift);   // bosh harf: avval Shift, keyin harf
-  }
-  el.classList.toggle('x',x);
- });
-}
+// Nishon tugma yondirilmaydi (tezlikka xalaqit beradi) — faqat bosilgan tugma ustida katta harf körinadi.
+function vkMark(){VK.els.forEach(el=>el.classList.remove('x'))}
 // Nishon belgi özgardi: kerak bölsa qatlam almaştiriladi
 function vkTarget(tg){
  VK.tg=tg||'';
@@ -110,6 +98,21 @@ function vkPress(el){
  if(VK.shift){VK.shift=false;vkBuild()}
  doChar(c);
 }
+
+// Bosilgan tugma ustida katta harf pufagi (tizim klaviaturasidagidek)
+const VKP=new Map();
+function vkPop(id,el){
+ vkPopOff(id);
+ if(el.dataset.a||el.dataset.c===' ')return;   // faqat belgi tugmalari uçun
+ const kb=document.getElementById('vk'),r=el.getBoundingClientRect(),kr=kb.getBoundingClientRect();
+ const p=document.createElement('div');p.className='vkpop';p.textContent=el.textContent;
+ const w=Math.max(r.width+14,46);
+ let left=r.left-kr.left+r.width/2-w/2;
+ left=Math.max(2,Math.min(kr.width-w-2,left));
+ p.style.cssText=`left:${left}px;width:${w}px;bottom:${kr.bottom-r.bottom+r.height-2}px;height:${Math.round(r.height*1.25)}px`;
+ kb.appendChild(p);VKP.set(id,p);
+}
+function vkPopOff(id){const p=VKP.get(id);if(p){p.remove();VKP.delete(id)}}
 
 function vkSetOn(v,remember){
  VK.on=!!v;
@@ -146,16 +149,18 @@ function vkInit(){
   const el=e.target.closest('.vkk');if(!el)return;
   e.preventDefault();
   el.classList.add('dn');dn.set(e.pointerId,el);
+  vkPop(e.pointerId,el);
   vkPress(el);
   if(el.dataset.a==='back'){stop();rep=setTimeout(()=>{repI=setInterval(doBack,65)},380)}
  });
  const up=e=>{
   const el=dn.get(e.pointerId);if(!el)return;
-  dn.delete(e.pointerId);el.classList.remove('dn');
+  dn.delete(e.pointerId);el.classList.remove('dn');vkPopOff(e.pointerId);
   if(el.dataset.a==='back')stop();
   try{if(!S.gm&&!S.done&&typeof clickUp==='function')clickUp()}catch(x){}
  };
  kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);
+ kb.addEventListener('lostpointercapture',up);
  kb.addEventListener('contextmenu',e=>e.preventDefault());
  kb.addEventListener('dblclick',e=>e.preventDefault());
  vkSetOn(vkAuto(),false);

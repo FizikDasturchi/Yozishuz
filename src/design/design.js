@@ -309,7 +309,7 @@ html.vk #play{padding-bottom:calc(var(--vkH) + 10px)}
 html.vk .toast{bottom:calc(var(--vkH) + 10px)}
 html.vk kbd{display:none}
 html.vk body{overscroll-behavior-y:contain}
-html.vk #vk{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#d3e7f5;border-top:3px solid var(--sky);box-shadow:0 -4px 14px rgba(36,56,77,.14);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+html.vk #vk{display:block;position:fixed;overflow:visible;left:0;right:0;bottom:0;z-index:40;background:#d3e7f5;border-top:3px solid var(--sky);box-shadow:0 -4px 14px rgba(36,56,77,.14);padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #vkin{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
 .vkr{display:flex;gap:4px}
 .vkk,.vks{flex:var(--w,2) 1 0;min-width:0}
@@ -318,8 +318,7 @@ html.vk #vk{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;back
 .vkk.sp{font-size:calc(var(--kh)*.3);color:var(--mut);font-weight:600}
 .vkk.on{background:var(--sky);border-color:var(--skyd);color:#fff;box-shadow:0 3px 0 var(--skyd)}
 .vkk.dn{transform:translateY(2px);box-shadow:0 1px 0 #b9d4e6;background:#e4f4ff}
-.vkk.x{background:var(--sun);border-color:var(--sund);box-shadow:0 3px 0 var(--sund)}
-.vkk.x.dn{background:#ffdf73}
+.vkpop{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--sky);border-radius:12px;box-shadow:0 4px 14px rgba(36,56,77,.35);font:800 calc(var(--kh)*.78)/1 "Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);pointer-events:none}
 @media(max-height:520px){
  .pbar{margin:2px 0 6px;padding:5px 10px}
  .pbar b{flex:1;order:0;font-size:16px}
