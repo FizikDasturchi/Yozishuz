@@ -13,6 +13,21 @@ const GAME_IDS=['text','robot','race','rocket','rain','castle','gaps','anagram']
 const MAX_STAGES=8, MAX_GAME_WORDS=100, MIN_GAME_WORDS=5;
 const PR = PropertiesService.getScriptProperties();
 
+/* ---- HIMOYA: so'rovlar toshib ketishidan (flood) va parol topishdan ----
+   Apps Script so'rov kelgan IP manzilni KO'RSATMAYDI, shuning uçun "bitta IP dan 3 soniyada 20 ta" qoidasini bu yerda qurib bölmaydi. Ö'rniga:
+   (1) har bir hisob (token egasi) 3 soniyada 20 tadan köp so'rov yubora olmaydi (oddiy foydalanuvçi minutiga ~15-20 ta yuboradi),
+   (2) kiriş/röyhatdan ötiş va tokensiz öqish so'rovlari hamma uçun umumiy çegarada, (3) yaroqsiz so'rovlar jadvalga tegmasdan, qulfsiz rad etiladi,
+   (4) parol topişga urinish: bir hisobga 10 marta xato — 10 daqiqa kutiladi. Kirgan foydalanuvçilar hujum paytida ham işlayveradi. */
+const BUSY = 'Server band. Birozdan söng qayta urining';
+const ACTIONS = ['register','login','me','changePass','contests','byCode','contest','users','setRole','deleteUser','create','approve','endNow','del','submit'];
+const WRITES = ['register','changePass','setRole','deleteUser','create','approve','endNow','del','submit'];
+const MAX_BODY = 100000, MAX_BODY_FILE = 7.6 * 1048576;   // oddiy so'rov 100 KB gaça; fayl biriktirilgan "create" 7.6 MB gaça
+const FILE_START = /^\{"a":"create"/;
+function hit(key, limit, secs){   // true = çegaradan oşdi. Keşda taxminiy hisob: juda arzon (millisekundlar)
+  const c = CacheService.getScriptCache(), b = key + ':' + Math.floor(Date.now() / (secs * 1000)), n = (+c.get(b) || 0) + 1;
+  c.put(b, String(n), secs * 2 + 1); return n > limit;
+}
+
 function setup(){
   if(PR.getProperty('SS')) return 'Allaqaçon tayyor';
   const f = FOLDER_ID ? DriveApp.getFolderById(FOLDER_ID) : DriveApp.createFolder('YozishUz');
@@ -97,18 +112,35 @@ function lite(c,u,now,rs){
 }
 function doPost(e){
   let out,body;READ_CACHE={};
-  try{body=JSON.parse(e.postData.contents);}catch(err){return ContentService.createTextOutput(JSON.stringify({ok:false,e:'JSON xato'})).setMimeType(ContentService.MimeType.JSON);}
-  const writes=['register','changePass','setRole','deleteUser','create','approve','endNow','del','submit'];
-  const lock=LockService.getScriptLock(),useLock=writes.includes(body.a);
-  try{if(PR.getProperty('SCHEMA')!==SCHEMA_V)migrate();if(useLock)lock.waitLock(12000);out=route(body);}catch(err){out={ok:false,e:String(err.message||err)};}
+  const json=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  const raw=(e&&e.postData&&e.postData.contents)||'';
+  // 1) juda katta yoki bö'sh so'rov — o'qilmasdan rad (fayl faqat "create" da bölişi mumkin)
+  if(!raw||raw.length>MAX_BODY_FILE||(raw.length>MAX_BODY&&!FILE_START.test(raw.slice(0,20))))return json({ok:false,e:'Notöğri so\'rov'});
+  try{body=JSON.parse(raw);}catch(err){return json({ok:false,e:'JSON xato'});}
+  const A=body&&body.a;
+  if(ACTIONS.indexOf(A)<0)return json({ok:false,e:'Nomaʼlum amal'});
+  const useLock=WRITES.includes(A),lock=LockService.getScriptLock();
+  try{
+    // 2) kim ekani va çegaralar — QULFDAN OLDIN (yaroqsiz so'rov qulfni band qilib, boşqalarni kutdirmasin)
+    const u=auth(body.t);
+    if(u){if(hit('u'+u.id,20,3))throw new Error(BUSY);}                                  // bitta hisob: 3 soniyada 20 tagaça
+    else if(A!='me'&&A!='login'&&A!='register'&&hit('ar',100,3))throw new Error(BUSY);    // tokensiz öqish so'rovlari: hamma uçun umumiy
+    if(A=='login'&&hit('la',60,3))throw new Error(BUSY);                                   // kiriş: hamma uçun umumiy
+    if(A=='register'&&(hit('la',60,3)||hit('rg',150,600)))throw new Error('Hozir röyhatdan ötiş juda köp. Birozdan söng qayta urining');
+    if(WRITES.includes(A)&&A!='register'&&!u)throw new Error('Avval hisobga kiring');       // tokensiz yozuv — qulfsiz rad
+    if(PR.getProperty('SCHEMA')!==SCHEMA_V)migrate();
+    if(useLock)lock.waitLock(12000);
+    out=route(body,u);
+  }catch(err){out={ok:false,e:String(err.message||err)};}
   finally{if(useLock&&lock.hasLock())lock.releaseLock();}
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  return json(out);
 }
 function doGet(){return ContentService.createTextOutput('yozish.uz API ishlayapti');}
 
-function route(b){
-  const now=Date.now(), u=auth(b.t), A=b.a;
+function route(b,u){
+  const now=Date.now(), A=b.a;
   const need=(c,m)=>{if(!c)throw new Error(m||'Ruxsat yöq');};
+  if(A=='register'||A=='login'){const L=x=>String(x==null?'':x).length;need(L(b.ism)<=60&&L(b.fam)<=60&&L(b.p)<=200,'Ism-familiya yoki parol notöğri');}
   if(A=='register'){
     const ism=latinize(String(b.ism||'').trim()),fam=latinize(String(b.fam||'').trim()),p=String(b.p||'');
     need(ism&&fam,'Ism va familiyani yozing'); need(p.length>=6,'Parol kamida 6 belgi bölsin');
@@ -119,8 +151,10 @@ function route(b){
     put('Users',n); return {ok:true,t:mkToken(n.id),u:pub(n)};
   }
   if(A=='login'){
-    const key=norm(b.ism)+'|'+norm(b.fam),x=all('Users').find(r=>r.key==key);
-    need(x&&x.hash===hash(String(b.p||''),x.salt),'Ism-familiya yoki parol xato');
+    const key=norm(b.ism)+'|'+norm(b.fam),x=all('Users').find(r=>r.key==key),cc=CacheService.getScriptCache(),fk='LF'+key,nf=+(cc.get(fk)||0);
+    need(nf<10,'Köp urinish. 10 daqiqadan söng qayta urining');   // parol topişga urinişdan himoya
+    if(!x||x.hash!==hash(String(b.p||''),x.salt)){if(x)cc.put(fk,String(nf+1),600);throw new Error('Ism-familiya yoki parol xato');}
+    if(nf)cc.remove(fk);
     return {ok:true,t:mkToken(x.id),u:pub(x)};
   }
   if(A=='me') return {ok:true,u:u?pub(u):null,now};
@@ -179,6 +213,7 @@ function route(b){
   }
   if(A=='create'){
     const kind=b.kind=='battle'?'battle':'contest';
+    need(!u||!hit('cr'+u.id,6,60),BUSY);   // bir daqiqada 6 tadan köp musobaqa/bellaşuv yaratib bölmaydi
     if(kind=='battle')need(u,'Bellaşuv qöşiş uçun avval hisobga kiring'); else need(isAdm(u),'Musobaqa qöşişni faqat adminlar qila oladi');
     if(kind=='battle')need(all('Contests').filter(x=>x.kind=='battle'&&String(x.by)===String(u.id)&&x.status!='ended').length<10,'Tugamagan bellaşuvlaringiz köp. Avvalgilarini tugating yoki öçiring');
     const vis=kind=='battle'?'private':(b.vis=='private'?'private':'public');   // bellaşuv doim maxfiy (ID bilan)
